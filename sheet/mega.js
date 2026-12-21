@@ -1,5 +1,5 @@
 /* ---------- мега-эволюция: формы и типы мега-эволюций ----------
-   строка: вид(ы)|номер-форма|типы|название. Картинки (необязательные) кладутся отдельно в img/mega/. */
+   строка: вид(ы)|номер-форма|типы|название. Картинки лежат отдельно в img/mega/ (их скачивает deploy/fetch-mega.py). */
 const MEGAS = {};
 `venusaur|003-m|grass poison|Mega Venusaur
 charizard|006-mx|fire dragon|Mega Charizard X
@@ -138,7 +138,7 @@ function fillMegaDialog() {
     if (megaPics[el.dataset.megapic] === "ok" && !el.firstElementChild) el.innerHTML = `<img src="img/mega/${esc(el.dataset.megapic)}.png" alt="">`;
   });
 }
-/* значок мега-эволюции: необязательный файл img/mega/symbol.png, а пока его нет — спрайт Key Stone из репозитория */
+/* значок мега-эволюции: img/mega/symbol.png (его скачивает deploy/fetch-mega.py), а пока файла нет — спрайт Key Stone из репозитория */
 function megaBadge(p) {
   if (!isMega(p)) return "";
   const own = megaPic("symbol");
@@ -277,7 +277,7 @@ const GMAX = {
   "urshifu-single":["G-Max One Blow", "dark", "пробивает защиту Max Guard"], "urshifu-rapid":["G-Max Rapid Flow", "water", "пробивает защиту Max Guard"],
   rillaboom:["G-Max Drum Solo", "grass", "ничто не мешает приёму"], cinderace:["G-Max Fireball", "fire", "ничто не мешает приёму"], inteleon:["G-Max Hydrosnipe", "water", "ничто не мешает приёму"]};
 const gmaxOf = p => { const sp = String(p.sp); const key = Object.keys(GMAX).find(x => sp === x || sp.startsWith(x + "-")); return key ? GMAX[key] : null; };
-/* картинки Gigantamax лежат в img/gmax/<номер>-gi.png (необязательные, кладутся отдельно); пока файла нет, фишка показывает обычную картинку с красной подсветкой */
+/* картинки Gigantamax лежат в img/gmax/<номер>-gi.png (их скачивает deploy/fetch-gmax.py); пока файла нет, фишка показывает обычную картинку с красной подсветкой */
 const GMAX_NUM = {venusaur:"003", charizard:"006", blastoise:"009", butterfree:"012", pikachu:"025", meowth:"052", machamp:"068", gengar:"094", kingler:"099", lapras:"131", eevee:"133", snorlax:"143", garbodor:"569",
   melmetal:"809", rillaboom:"812", cinderace:"815", inteleon:"818", corviknight:"823", orbeetle:"826", drednaw:"834", coalossal:"839", flapple:"841", appletun:"842", sandaconda:"844", toxtricity:"849",
   centiskorch:"851", hatterene:"858", grimmsnarl:"861", alcremie:"869", copperajah:"879", duraludon:"884", "urshifu-single":"892", "urshifu-rapid":"892-r"};

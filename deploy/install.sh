@@ -97,6 +97,8 @@ chmod 644 "$WEB/index.html"
 site "$DOMAIN" sheet.conf
 
 say "6. Проверка"
+[ -f "$WEB/img/gmax/006-gi.png" ] || echo "  картинок Gigantamax нет (без них фишка остаётся обычной с подсветкой): sudo python3 -I $HERE/fetch-gmax.py $WEB/img/gmax"
+[ -f "$WEB/img/mega/symbol.png" ] || echo "  не все картинки мега-эволюции скачаны: sudo python3 -I $HERE/fetch-mega.py $WEB/img/mega"
 bad=0
 check() {
   local code; code="$(curl -s -o /dev/null --max-time 15 -w '%{http_code}' "${@:3}" "$1" || true)"

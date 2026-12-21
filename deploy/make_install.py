@@ -10,6 +10,8 @@ root = pathlib.Path(__file__).resolve().parent.parent
 build = root / "build"
 files = {
     "install.sh": root / "deploy" / "install.sh",
+    "fetch-mega.py": root / "deploy" / "fetch-mega.py",
+    "fetch-gmax.py": root / "deploy" / "fetch-gmax.py",
     "README.txt": root / "deploy" / "README.txt",
     "pokednd-sync.service": root / "sheet" / "deploy" / "pokednd-sync.service",
     "sheet.conf": root / "sheet" / "deploy" / "sheet.conf",
