@@ -1,0 +1,1078 @@
+
+/* ---------- каркас сайта (по компонентам poke5e.app) ---------- */
+:root{--red-main:hsl(355 72% 53%);--red-dark:hsl(355 66% 45%);--skew:-25deg;--unskew:25deg;interpolate-size:allow-keywords}
+html{background:var(--content)}
+body{background:radial-gradient(circle at 100% 0,#00000012,transparent 55%),radial-gradient(circle at 0 100%,#0000000d,transparent 50%),var(--content)}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+a{color:inherit}
+.topbar{display:flex;align-items:stretch;gap:.75em;flex:none;position:relative;z-index:2;background:var(--content);box-shadow:0 .2em .5em #0002;overflow:hidden}
+.site-title{font-weight:900;font-size:1.5em;font-style:italic;color:var(--red-main);text-decoration:none;padding:.15em .6em;align-self:center;white-space:nowrap}
+.nav-bar{flex:1;display:flex;justify-content:flex-end;align-items:stretch;position:relative;isolation:isolate;padding-left:1.5em;min-width:0}
+.nav-bar::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:.8em;right:-100vw;background:var(--bg-dark);transform:skewX(var(--skew))}
+.navlink{display:flex;align-items:center;gap:.4em;border:0;border-radius:0;background:none;color:var(--bg-text);padding:.55em .8em;cursor:pointer;text-decoration:none;transition:color .15s;white-space:nowrap}
+.navlink:hover,.navlink.active{color:var(--theme-light,#fff)}
+.navlink.active{font-weight:700}
+.navlink .ico{width:1.4em;height:1.4em;display:grid;transform:rotate(-12deg);transition:transform .2s}
+.navlink:hover .ico{transform:rotate(0) scale(1.15)}
+.navlink.active .ico .stroke{stroke-width:11}
+.navlink .narrow{display:none}
+.themebtn{align-self:center;border:0;background:none;color:var(--bg-text);cursor:pointer;font-size:1.1em;margin-right:.5em;position:relative}
+.gnosave{display:block;margin:.4em .8em 0;padding:.35em .7em;border-radius:.6em;background:rgba(0,0,0,.55);color:#ffd37a}
+.nosave{align-self:center;color:var(--bg-text);position:relative}
+@media(max-width:75rem){.navlink[href]{display:none}.navlink .wide{display:none}.navlink .narrow{display:inline}}
+svg .stroke{fill:none;stroke:currentColor;stroke-width:8}
+svg .thin{stroke-width:5}svg .thick{stroke-width:12}svg .round{stroke-linecap:round}
+svg .fill{fill:currentColor}
+.ico svg,.orb svg,.icon-shadow svg,.loader svg{width:100%;height:100%;display:block}
+
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden}
+.window{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.backdrop{position:absolute;top:0;bottom:0;left:-100rem;right:calc(50% + 8rem);transform:skewX(var(--skew));background:var(--theme-main);border-right:10rem solid var(--theme-dark)}
+.icon-shadow{position:absolute;right:0;bottom:0;width:50vmax;height:50vmax;color:var(--content);filter:brightness(.95);transform:rotate(-25deg) translate(15%,25%)}
+html.night .icon-shadow{filter:brightness(1.45)}
+.stage.entered .card,.stage.entered .getstarted{animation:rise .28s cubic-bezier(.22,1,.36,1) both}
+.stage.newlist .roster>*:nth-child(-n+14){animation:rise .3s cubic-bezier(.22,1,.36,1) both}
+.roster>:nth-child(2){animation-delay:.03s!important}.roster>:nth-child(3){animation-delay:.06s!important}.roster>:nth-child(4){animation-delay:.09s!important}.roster>:nth-child(5){animation-delay:.12s!important}.roster>:nth-child(n+6){animation-delay:.15s!important}
+@keyframes rise{from{opacity:0;transform:translateY(.8em)}}
+
+/* индикатор «>» на кнопках, как в оригинале */
+.btn{position:relative;text-decoration:none;display:inline-block}
+@media(hover:hover){.btn:not(.mini):not(:disabled):hover::before,.btn:not(.mini):focus-visible::before{content:">";position:absolute;top:50%;left:-.325em;transform:translateY(-55%);font-size:2.2em;font-weight:900;line-height:1;color:var(--bg-dark);-webkit-text-stroke:.07em #fff;paint-order:stroke fill;pointer-events:none}}
+.btn:not(:disabled):active::before{left:-.27em}
+.btn.big{font-size:1.25em;padding:.4em 1.4em}
+
+/* плавное раскрытие списков */
+details::details-content{height:0;overflow:clip;transition:height .25s,content-visibility .25s allow-discrete}
+details[open]::details-content{height:auto}
+
+/* ---------- анимированное меню ---------- */
+dialog#menu{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;color:#fff}
+dialog#menu::backdrop{background:oklch(0% 0 0 / .333)}
+.menu-wipe{position:absolute;top:0;bottom:0;left:50%;width:calc(45% + 50em);background:var(--red-main);border-left:10rem solid var(--red-dark);border-right:10rem solid var(--red-dark);transform:translateX(-50%) skewX(var(--skew));animation:wipe-in .4s cubic-bezier(.22,1,.36,1) both}
+.menu-box{position:relative;height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:1em}
+.menu-head{display:flex;justify-content:space-between;align-items:center;width:min(40em,100%);font-weight:900;font-size:1.5em;text-transform:uppercase;animation:fade .4s .15s both}
+.menu-head p{margin:0}
+.menu-close{border:0;background:none;color:#fff;font-size:1.8em;cursor:pointer;line-height:1}
+#menu ul{list-style:none;margin:1.5em 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25em;width:min(40em,100%)}
+#menu li{animation:pop-in .35s cubic-bezier(.68,-.6,.32,1.6) both;animation-delay:calc(var(--i)*.04s + .1s)}
+#menu li a{display:flex;flex-direction:column;align-items:center;gap:.5em;text-decoration:none;text-transform:uppercase;font-weight:700;font-size:.85em;text-align:center}
+.orb{width:5.5rem;height:5.5rem;border-radius:50%;display:grid;padding:1.1rem;background:var(--content);color:var(--theme-icon);box-shadow:0 .25em .75em #0004;transform:rotate(-12deg);transition:transform .2s,background .2s}
+#menu a:hover .orb,#menu a:focus-visible .orb{background:var(--bg);transform:rotate(0) scale(1.08)}
+#menu.closing .menu-wipe{animation:wipe-out .3s cubic-bezier(.64,0,.78,0) both}
+#menu.closing .menu-head,#menu.closing li{animation:pop-out .2s both}
+@keyframes wipe-in{from{transform:translateX(-180%) skewX(var(--skew))}}
+@keyframes wipe-out{to{transform:translateX(80%) skewX(var(--skew))}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop-in{from{opacity:0;transform:translateY(10%) scale(.8)}}
+@keyframes pop-out{to{opacity:0;transform:translateY(10%)}}
+@media(max-width:34rem){#menu ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:.75em}.orb{width:4.25rem;height:4.25rem;padding:.85rem}}
+
+/* ---------- подвал ---------- */
+.foot{flex:none;background:#000;color:#fff;font-size:.75em;padding:.3em 1em;position:relative;z-index:2}
+.foot-row{display:flex;gap:1em;align-items:center;justify-content:space-between}
+.foot-links a+a::before,.foot-extra a+a::before{content:"•";margin:0 .6em;display:inline-block;opacity:.5}
+.foot-more{display:none;background:none;border:0;color:#fff;cursor:pointer;padding:0}
+.foot-more i{display:inline-block;font-style:normal;transition:transform .25s}
+.foot-more[aria-expanded="true"] i{transform:rotate(180deg)}
+.foot-extra{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s;visibility:hidden}
+.foot-extra.open{grid-template-rows:1fr;visibility:visible}
+.foot-extra>div{overflow:hidden}
+.foot-extra p{margin:.4em 0}
+.license{margin:.15em 0 0;opacity:.6;font-size:.9em}
+@media(max-width:48rem){.foot-links{display:none}.foot-more{display:inline-block}.license{display:none}.foot-extra.open+.license{display:block}}
+
+/* ---------- списки разделов ---------- */
+.searchrow{margin-top:.4em}
+.searchrow select{max-width:11em}
+.thead{display:flex;gap:1em;padding:.4em .75em 0;font-size:.8em}
+.thead button{border:0;background:none;padding:0;cursor:pointer;font-weight:700;color:inherit}
+.thead button.on{text-decoration:underline}
+.trow{display:grid;grid-template-columns:2.5em minmax(0,1fr) auto 3.8em;gap:.6em;align-items:center;text-decoration:none;background:var(--content);border-radius:2em;padding:.25em 1em;margin-bottom:.35em;box-shadow:0 .15em .2em #0003;height:2.75em;content-visibility:auto;contain-intrinsic-size:auto 2.25em;transition:background .12s,color .12s}
+.trow:hover,.trow.on{background:var(--bg);color:var(--bg-text)}
+.trow.one{grid-template-columns:1fr;height:auto;min-height:2.2em;content-visibility:visible}
+.trow .primary{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .types span{font-size:.7em;padding:.15em .7em}
+.rows-pokemon .trow{grid-template-columns:5.75em minmax(0,1fr) auto 3.8em;height:3.5em;contain-intrinsic-size:auto 3em}
+.rows-pokemon .types{flex-direction:column;border-radius:.6em;text-align:center}
+.rows-pokemon .types span+span{border-left:0}
+.rows-moves .trow{grid-template-columns:minmax(0,1fr) auto minmax(0,5.5em) 3.5em}
+.rows-tms .trow{grid-template-columns:3.8em minmax(0,1fr) auto 0}
+.num0{display:flex;align-items:center;gap:.25em;font-size:.8em;opacity:.85}
+.num0 img{width:3.6rem;height:3.6rem;margin:-.7rem -.55rem;flex:none;object-fit:contain;image-rendering:pixelated}
+.rows-pokemon .trow:hover .num0 img{animation:jump .75s infinite}
+.toc h3{margin:.8em .5em .4em;font-size:1em}
+.page.static{max-width:55rem}
+.roster{padding-bottom:4em}
+.page.static .card{height:auto}
+.chips-row{display:flex;flex-wrap:wrap;gap:.35em;margin:.35em 0}
+.chip{color:#fff;border-radius:1em;padding:.1em .75em;font-size:.8em;text-decoration:none;transition:transform .12s}
+.chip:hover{transform:translateY(-.15em)}
+.card>header .back{text-decoration:none}
+.card>header img.pixel{image-rendering:pixelated}
+.art img.zoom{cursor:zoom-in;transition:transform .2s}
+.art img.zoom:hover{transform:scale(1.06)}
+img.zoomed{width:100%;max-height:70vh;object-fit:contain}
+.loader{position:absolute;width:3rem;height:3rem;color:var(--red-main);animation:spin 2s linear infinite,fade 3s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.art .frame{position:relative}
+
+.rules{padding:0 1em;font-size:.95em}
+.rules>h2,.rules section>h2{font-size:1.2em}
+.rules section{padding:0}
+.rules table{border-collapse:collapse;width:100%;margin:.75em 0;font-size:.9em}
+.rules th,.rules td{padding:.25em .5em;text-align:left;vertical-align:top}
+.rules th{background:var(--bg-dark);color:var(--dark-text)}
+.rules tr:nth-child(even) td{background:var(--input)}
+.rules caption{font-weight:700;text-align:left;padding:.25em 0}
+.rules .scroll-x{overflow-x:auto}
+.rules .formula{background:var(--input);border-radius:.5em;padding:.4em .8em;text-align:center}
+.rules blockquote{margin:.75em 0;padding:.5em 1em;background:var(--input);border-left:.4em solid var(--theme-dark)}
+.rules ul.columned{columns:3 12em}
+.rules img{max-width:100%}
+
+/* список тренеров */
+.tbubble{flex:1;display:grid;grid-template-columns:3.5em 1fr;grid-template-areas:"t n" "t i";gap:0 .75em;align-items:center;text-align:left;background:var(--content);border:0;border-radius:3em;padding:.4em 1.5em .4em .5em;box-shadow:0 .2em .25em #0003;cursor:pointer;min-width:0}
+.tbubble:hover{background:var(--bg);color:var(--bg-text)}
+.token{grid-area:t;width:3.5em;height:3.5em;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--theme-dark);color:#fff;font-weight:900;font-size:1em}
+.token img{width:100%;height:100%;object-fit:cover}
+.tname{grid-area:n;font-weight:700;font-size:1.15em}
+.tinfo{grid-area:i;font-size:.85em}
+.getstarted{text-align:center;background:var(--content);border-radius:1.5em;padding:1em}
+
+/* ---------- броски прямо с листа ---------- */
+.attrs button{grid-row:2;border:0;border-radius:0;background:var(--bg);color:var(--bg-text);padding:.2em 0 .4em;cursor:pointer}
+.attrs button:hover{background:var(--red-dark);color:#fff}
+.prof{display:flex;gap:.25em;align-items:center;border:0;border-radius:0;margin:0;font:inherit;text-align:left;background:var(--bg-dark);color:var(--dark-text);padding:.35em .5em;min-width:0;cursor:pointer}
+.prof i{font-style:normal}.prof span{flex:1;min-width:0}.prof b{font-weight:700}
+.prof:hover,.prof:focus-visible{background:var(--red-dark);color:#fff}
+.move>.stats button{border:0;background:var(--content);border-radius:2em;padding:.15em .9em;cursor:pointer;transition:transform .1s}
+.move>.stats button:hover{transform:translateY(-.1em);box-shadow:0 .2em .3em #0004}
+.move>.stats b{font-size:1.25em}
+
+.tray{position:fixed;right:.75em;bottom:3em;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:.4em}
+.tray button{cursor:pointer;font:inherit;font-weight:700;color:#fff6d8}
+.tray .tray-main{width:3rem;height:3rem;padding:0;border-radius:50%;border:2px solid #f3d27a;background:var(--bg-dark);box-shadow:0 .25em .75em #0006;transition:transform .15s}
+.tray .tray-main:hover{transform:scale(1.12)}
+.tray svg{width:70%;height:70%;fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round;vertical-align:middle}
+.tray-row{display:flex;align-items:flex-end;gap:.5em}
+.tray-bar{display:flex;flex-direction:column;align-items:center;gap:2px;width:3rem;padding:.3em 0;border-radius:1.5rem;background:var(--bg-dark);border:2px solid #f3d27a;box-shadow:0 .5em 1.5em #0008}
+.tray.fresh .tray-bar{animation:pop-in .25s cubic-bezier(.68,-.6,.32,1.6) both;transform-origin:bottom center}
+.tray .tray-bar button{width:2.5rem;height:2.5rem;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;line-height:1}
+.tray .tray-bar button:hover,.tray .tray-bar button.on{background:#ffffff26}
+.tray .tray-bar button svg{width:88%;height:88%;stroke-width:6}
+.tray .tray-bar button svg[viewBox='0 0 24 24']{width:64%;height:64%;stroke-width:1.8}
+.tray-bar svg text{fill:currentColor;stroke:none;font-size:34px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+.tray .tray-bar button.adv{color:#6fdc74}
+.tray .tray-bar button.dis{color:#ff8a80}
+.tray-sep{flex:none;width:60%;height:1px;margin:2px 0;background:#ffffff40}
+.tray-pop{width:16em;max-width:calc(100vw - 7.5rem);max-height:calc(100vh - 9em);overflow:auto;padding:.6em .7em;border-radius:1em;background:var(--bg-dark);border:2px solid #f3d27a;color:#fff6d8;box-shadow:0 .5em 1.5em #0008}
+.tray-pop p{margin:.1em 0 .4em;font-size:.85em}
+.tray-pop p.soft{margin:.5em 0 0;font-size:.75em;color:#c9c4b4}
+.tray-mod{display:flex;align-items:center;gap:.5em}
+.tray-mod b{flex:1;text-align:center;font-size:1.25em}
+.tray .tray-mod button{width:2.5rem;height:2.5rem;padding:0;border-radius:50%;border:2px solid #fff9;background:transparent;font-size:1.25em;line-height:1}
+.tray-sides{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.5em}
+.tray .tray-sides button{flex:1 1 5em;min-height:2.6rem;padding:0 .3em;border-radius:.6em;border:2px solid #fff5;background:transparent;font-size:.85em}
+.tray .tray-sides button[data-arg=dis].on{background:#b3261e;border-color:#ff8a80}
+.tray .tray-sides button[data-arg=adv].on{background:#2e7d32;border-color:#6fdc74}
+/* на низком экране колонка складывается в две, на совсем низком — в три */
+@media(max-height:600px){.tray-bar{flex-direction:row;flex-wrap:wrap;justify-content:center;width:5.5rem;border-radius:1.2rem}.tray-sep{width:90%}.tray-pop{max-width:calc(100vw - 8.5rem)}}
+@media(max-height:480px){.tray-bar{width:8.2rem}.tray-pop{max-width:calc(100vw - 11rem)}}
+.dicecolors{display:grid;grid-template-columns:repeat(6,1.8em);gap:.4em;justify-content:center}
+.tray .dicecolors button,.dicecolors .swatch{width:1.8em;height:1.8em;min-height:0;border-radius:50%;border:2px solid #fff8;padding:0;cursor:pointer;box-shadow:none}
+.dicecolors .swatch.auto{background:conic-gradient(#b3261e,#d9a400,#2e7d32,#2457c5,#7b3fe4,#b3261e)!important}
+.tray .dicecolors button.on,.dicecolors .swatch.on{border-color:#fff;outline:2px solid #f3d27a;outline-offset:1px}
+.dicecolors input[type=color]{width:1.8em;height:1.8em;padding:0;border:0;background:none;cursor:pointer}
+.card .dicecolors{display:flex;flex-wrap:wrap;justify-content:flex-start}
+.tray-pop .dicecolors{display:flex;flex-wrap:wrap}
+
+dialog#dice{position:fixed;inset:0;z-index:20;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;color:#fff;cursor:pointer}
+dialog#dice::backdrop{background:oklch(0% 0 0 / .45)}
+#dice canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dice-title{position:absolute;top:4em;left:0;right:0;text-align:center;font-weight:900;font-size:1.25em;text-shadow:0 .1em .3em #000;pointer-events:none}
+.dice-title small{display:block;font-weight:400;font-size:.65em;opacity:.85}
+.dice-result{position:absolute;left:50%;bottom:4.5em;transform:translateX(-50%);display:flex;align-items:center;gap:.9em;background:var(--bg-dark);color:#fff;border:2px solid #f3d27a;border-radius:3em;padding:.5em 1.5em;box-shadow:0 .5em 1.5em #0008;width:max-content;max-width:94vw;flex-wrap:wrap;justify-content:center;animation:result-in .3s cubic-bezier(.68,-.6,.32,1.6) both}
+.dice-result[hidden]{display:none}
+.dice-result>b{font-size:2.2em;line-height:1.1;color:#f3d27a;text-align:center}
+.dice-name{font-size:.85em;max-width:14em}
+.dice-chips{display:flex;flex-wrap:wrap;gap:.25em;align-items:center}
+.dice-chips i,.slot .chips i{font-style:normal;display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:.35em;background:#ffffff2a}
+.dice-chips i.off,.slot .chips i.off{opacity:.4;text-decoration:line-through}
+.dice-chips em{color:#f3d27a;font-weight:700}
+@keyframes result-in{from{opacity:0;transform:translate(-50%,1em) scale(.85)}}
+dialog#dice.passive{pointer-events:none;color:#fff}
+#dice.passive .dice-title{display:none}
+#dice.passive .dice-result{pointer-events:auto}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));gap:.5em;margin:.75em 0}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;min-height:7em;border:2px solid var(--input);border-radius:1em;padding:.4em}
+.slot>b{font-size:1.9em;line-height:1}
+.slot.rolled{border-color:var(--success);animation:rise .3s both}
+.slot .chips{display:flex;gap:.2em;font-size:.8em}
+.slot .chips i{background:var(--input)}
+
+/* ---------- музыка ---------- */
+#music{position:fixed;left:.75em;bottom:3em;z-index:6}
+#music-toggle{width:3rem;height:3rem;border-radius:50%;border:2px solid #fff;background:var(--red-dark);color:#fff;font-size:1.35em;cursor:pointer;box-shadow:0 .25em .75em #0006;padding:0;line-height:1}
+#music.playing #music-toggle{animation:spin 4s linear infinite}
+.music-panel{display:none;width:min(21rem,calc(100vw - 1.5em));max-height:calc(100dvh - 8em);overflow:auto;background:var(--content);border-radius:1.25em;box-shadow:0 .5em 2em #0007}
+#music.open .music-panel{display:block;animation:rise .25s both}
+#music.open #music-toggle{display:none}
+.music-head{display:flex;align-items:center;gap:.5em;background:var(--bg);color:var(--bg-text);padding:.4em 1em}
+.music-head b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.music-head button{border:0;background:none;color:inherit;cursor:pointer;padding:0 .25em}
+#music-player iframe{display:block;width:100%;height:200px;border:0}
+#music-vol{display:flex;align-items:center;gap:.6em;padding:.35em .9em;border-bottom:1px solid var(--input)}
+#music-vol[hidden]{display:none}
+#music-vol button{background:none;border:0;cursor:pointer;font-size:1.3em;line-height:1;padding:.2em;min-width:1.8em}
+#music-vol input{flex:1;min-width:0;height:2em;margin:0;padding:0;background:transparent;border:0;accent-color:var(--red-main);cursor:pointer}
+#music-vol output{min-width:3em;text-align:right;font-size:.85em}
+#music-list{padding:.6em .9em}
+#music-list ul{list-style:none;margin:.5em 0;padding:0}
+#music-list li{margin-bottom:.5em;font-size:.9em}
+#music-list .mlink{width:100%;margin-top:.25em;font-size:.85em}
+/* свёрнуто: окно невидимо, но не display:none, чтобы плеер сохранял размер и играл */
+#music.open.mini .music-panel{position:absolute;left:0;bottom:0;visibility:hidden;pointer-events:none;animation:none}
+#music.open.mini #music-toggle{display:block}
+
+@media(max-width:42rem){
+ .page.has-main .side{display:none}.page.has-main .main{display:flex}
+ .page.no-main .side,.page.static .main{display:flex}.page.no-main .main{display:none}
+ .page.static .side{display:none}
+ .backdrop{right:20%}
+ .tray{bottom:2.25em}
+ .tray .tray-main{width:2.8rem;height:2.8rem}
+ #music{left:auto;right:2.75em;bottom:auto;top:.3em}
+ #music.open:not(.mini){right:.5em}
+ #music.open.mini .music-panel{top:0;bottom:auto;left:auto;right:0}
+ #music-toggle{width:2.1rem;height:2.1rem;font-size:1em}
+ .themebtn{margin-left:2.6rem}
+ .body{padding-bottom:3.5em}
+ .roster{padding-bottom:4em}
+ .rows-pokemon .trow{grid-template-columns:5em minmax(0,1fr) auto}
+ .rows-pokemon .trow>span:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .stage.entered .card,.stage.newlist .roster>*,.menu-wipe,.menu-head,#menu li,#menu.closing .menu-wipe,#menu.closing .menu-head,#menu.closing li,.tray.fresh .tray-bar,.dice-result,#music.playing #music-toggle,#music.open .music-panel,.slot.rolled,.rows-pokemon .trow:hover .num0 img{animation:none}
+ details::details-content,.foot-extra{transition:none}
+}
+
+/* цвет карточки игрока: фон остаётся от темы, обводка и акценты — выбранный цвет */
+.card.tinted{border:.22em solid var(--accent)}
+.card.tinted section h3{border-bottom:.12em solid var(--accent);padding-bottom:.15em}
+.card.tinted .actions{border-top:.15em solid var(--accent)}
+.card.tinted .btn:not(.subtle):not(.danger):not(.success){background:var(--accent);color:var(--bg-text)}
+.card.tinted .art .frame,.card.tinted .art .frame.empty{border:.18em solid var(--accent)}
+.card.tinted .art .frame.empty{border-style:dashed}
+.side.tinted .bubble{box-shadow:0 0 0 .14em var(--accent),0 .2em .25em #0003}
+.side.tinted h1{border-bottom:.15em solid var(--accent)}
+.side.tinted .btn:not(.subtle):not(.danger):not(.success){background:var(--accent);color:var(--bg-text)}
+.tbubble.tinted{box-shadow:0 0 0 .18em var(--accent),0 .2em .25em #0003}
+.palette{background:none;border:0;padding:.15em;cursor:pointer;line-height:0;border-radius:50%}
+.palette i{display:block;width:1.35em;height:1.35em;border-radius:50%;background:conic-gradient(#c0392b,#e0b100,#3f8f3f,#12858a,#2563c9,#6c46c9,#c2347f,#c0392b);border:.14em solid #fff;box-shadow:0 0 0 1px #0006}
+.swatches{display:flex;flex-wrap:wrap;gap:.5em;margin:.5em 0}
+.swatch{width:2.4em;height:2.4em;border-radius:50%;border:.15em solid var(--content);box-shadow:0 0 0 1px #0004;cursor:pointer;padding:0}
+.swatch.on{box-shadow:0 0 0 .2em var(--text)}
+input[type="color"]{width:3.5em;height:2.2em;padding:.1em;vertical-align:middle;cursor:pointer}
+/* названия с английским в скобках, тексты из базы dnd.su, справочник */
+.orig{font-size:.8em;opacity:.65;font-weight:400}
+.dndsu{font-size:.85em;border-left:.2em solid var(--input);padding-left:.7em;margin:.2em 0 .8em}
+.dndsu p{margin:.35em 0}
+.contents{background:var(--input);border-radius:1em;padding:.6em 1em;margin:.5em 0 1em;font-size:.9em}
+.contents ul{margin:.35em 0 0;padding-left:1.2em;columns:2 14em}
+.rules blockquote{margin:.75em 0;padding:.25em 1em;background:var(--input);border-left:.3em solid var(--bg);border-radius:0 .75em .75em 0}
+.license-text{white-space:pre-wrap;font:.75em/1.4 ui-monospace,Consolas,monospace;background:var(--input);padding:.75em;border-radius:.75em}
+.site-title span{font-size:.75em}
+
+.xpcalc{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:center;margin:.6rem 0}
+.xpcalc input{width:5rem}
+.xpcalc output{font-weight:700}
+.rules .trainerfeats ul{margin-top:.4rem}
+.rules li details>summary{cursor:pointer}
+/* навыки: две колонки, пока название помещается, иначе одна (крупный текст, планшет) */
+.profs.skills{grid-template-columns:repeat(auto-fill,minmax(max(min(100%,13.8em),40%),1fr))}
+@media(min-width:42rem) and (max-width:62rem){html[data-size="xl"] .attrs{font-size:.84em}}
+/* планшет: характеристики тренера в одну пару колонок, длинные значения переносятся */
+@media(max-width:62rem){dl.flat{grid-template-columns:auto minmax(0,1fr)}}
+dl.flat dd{min-width:0;overflow-wrap:break-word}
+.mtable{width:100%;border-collapse:collapse;margin:.5em 0;font-size:.86em;white-space:normal}
+.mtable th,.mtable td{border:1px solid #8886;padding:.25em .35em;text-align:left;vertical-align:top;overflow-wrap:normal;word-break:normal}
+.mtable th{background:#8883}
+.wallet{margin:.6em 0;padding-top:.5em;border-top:1px solid #8886}
+.wallet #money{width:7em;font-weight:700}
+
+/* синхронизация и общий доступ */
+#app [hidden]{display:none!important}
+.join{padding:.5em .7em;border:1px dashed #8888;border-radius:8px}
+.syncbadge{background:none;border:1px solid #8887;border-radius:999px;color:var(--text);font:inherit;font-size:.85rem;cursor:pointer;padding:.15em .6em;margin:0 0 0 -.9em;white-space:nowrap;align-self:center;position:relative;z-index:1}
+.syncbadge:hover{border-color:var(--red-main);color:var(--red-main)}
+.syncbadge.warn{border-color:#c98a00;color:#9a6a00}.syncbadge.bad{border-color:var(--red-main);color:var(--red-main);font-weight:700}
+html.night .syncbadge.warn{color:#ffc84a}html.night .syncbadge.bad{color:#ff7b81}
+.syncstrip{display:none}
+@media(max-width:90rem){.synctext{display:none}.syncstrip{display:block;flex:none;width:100%;border:0;border-radius:0;background:#9e1c24;color:#fff;font:700 .85rem/1.4 inherit;font-family:inherit;padding:.35em .8em;cursor:pointer;text-align:center}}
+#dlg label.check{display:flex;gap:.5em;align-items:flex-start}
+.viewbar{display:flex;flex-wrap:wrap;gap:.3em .8em;align-items:center;justify-content:center;text-align:center;padding:.45em .8em;background:#2d2450;color:#fff;font-size:.9rem;position:relative;z-index:5}
+.vb-b{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center}
+.qr{display:block;width:min(240px,70vw);height:auto;margin:.6em auto;background:#fff;border-radius:8px}
+.qrbox{text-align:center}
+.paircode{font:700 1.8rem/1.2 monospace;letter-spacing:.12em;text-align:center;margin:.4em 0;user-select:all}
+#dlg h4{margin:1em 0 .4em;padding-top:.6em;border-top:1px solid #8885}
+#dlg .mdl{margin:.4em 0 .8em;padding-left:1.2em}#dlg .mdl li{margin-bottom:.35em}
+.addrow{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:.5em 0}
+.addrow .sharelink{flex:1 1 12em;min-width:0;width:auto;font:inherit;font-size:.8rem}
+.dlgfoot{justify-content:flex-end;margin-top:1em}
+.dlgmsg{font-weight:700;margin:.6em 0 0}.dlgmsg:empty{display:none}
+#toast{position:fixed;left:50%;bottom:1em;transform:translate(-50%,1em);z-index:40;max-width:min(30em,92vw);background:#1f1d27;color:#fff;border:1px solid #f3d27a;border-radius:1em;padding:.6em 1.1em;font-size:.9rem;box-shadow:0 .4em 1.2em #0008;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media (max-width:420px){ .syncbadge{border:0;padding:.2em .15em;margin:0 0 0 -.4em;font-size:1.05rem} .topbar{gap:.3em} .topbar .nav-bar{padding-left:.4em} }
+@media (max-width:370px){ .topbar .site-title{font-size:1.2em;padding-left:.4em;padding-right:.2em} .topbar .nav-bar .navlink{padding-left:.2em;padding-right:.2em} .topbar .nav-bar .navlink .ico{display:none} }
+
+/* ---------- мега-эволюция ---------- */
+button.btn.mega{background:linear-gradient(100deg,#7b3fe4,#d63f8c 55%,#e8862c);color:#fff;border-color:transparent;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.megabadge{height:1.2em;width:auto;vertical-align:-.2em;image-rendering:pixelated}
+.megabadge.stone{height:2.3em;margin:-.7em -.55em -.5em;vertical-align:middle}
+.sprite.mega::after{left:0;right:0;top:0;bottom:0;height:auto;background:radial-gradient(closest-side,#a855f7b3,#d63f8c4d 65%,transparent)}
+.sprite img.megaart{image-rendering:auto;width:135%;height:135%;left:-17.5%;top:-20%}
+.megainfo{border:2px solid #b04fd0;border-radius:.7em;padding:.5em .7em;margin:.3em 0 .6em}
+.megaup{color:#9a35c4}
+.night .megaup{color:#dd9cf5}
+.art.mega .frame{isolation:isolate;border:0;box-shadow:0 0 0 .18em #c862e0,0 0 1.4em .2em rgba(190,80,225,.6);animation:megaglow 2.4s ease-in-out infinite}
+.art.mega .frame::before{content:"";position:absolute;inset:-25%;z-index:-1;background:conic-gradient(from 0deg,rgba(123,63,228,.45),rgba(214,63,140,.3),rgba(232,134,44,.45),rgba(63,196,214,.3),rgba(123,63,228,.45));animation:megaspin 9s linear infinite}
+.art.mega.burst .frame{animation:megaburst 1.4s ease-out}
+.art.mega.burst .frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 0 30%,rgba(255,255,255,0) 72%);animation:megaflash 1.4s ease-out forwards}
+@keyframes megaspin{to{transform:rotate(1turn)}}
+@keyframes megaglow{50%{box-shadow:0 0 0 .18em #e8862c,0 0 2em .4em rgba(232,134,44,.55)}}
+@keyframes megaburst{0%{transform:scale(.6)}35%{transform:scale(1.18)}60%{transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes megaflash{0%,25%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(2)}}
+.megachecks{list-style:none;padding:0;margin:.2em 0 .8em;font-size:.9em;display:flex;flex-wrap:wrap;gap:.25em .75em}
+.megachecks .yes{color:#2c7a32}
+.megachecks .no{color:#b3261e;font-weight:600}
+.night .megachecks .yes{color:#8fe388}
+.night .megachecks .no{color:#ff9d94}
+.megaforms{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:.8em}
+.megaform{flex:1 1 9em;max-width:14em;display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.6em;border:2px solid #b04fd0;border-radius:.8em;background:transparent;color:inherit;cursor:pointer}
+.megaform:hover,.megaform:focus-visible{background:rgba(176,79,208,.16)}
+.megaform .shot{display:block;width:7em;height:7em}
+.megaform .shot:empty{display:none}
+.megaform .shot img{width:100%;height:100%;object-fit:contain}
+@media(prefers-reduced-motion:reduce){.art.mega .frame,.art.mega .frame::before,.art.mega.burst .frame,.art.mega.burst .frame::after{animation:none}.art.mega.burst .frame::after{display:none}}
+/* длинные списки типов (уязвимости и т. п.) переносятся, а не вылезают за карточку */
+dl.flat dd .types{flex-wrap:wrap;max-width:100%;row-gap:2px}
+
+/* на телефоне шапка карточки ужата, чтобы под кнопки и вкладки осталось место */
+.sheethead .back{text-decoration:none;font-size:1.7em;line-height:1;padding:0 .2em}
+@media(max-width:42rem){.card>header.sheethead{padding:.4em .75em;gap:.4em}.card>header.sheethead h2{font-size:1.1em}.sheethead .types span{padding:.2em .6em}}
+
+/* ---------- кнопки карточки под заголовком ---------- */
+.cardbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5em;padding:.45em 1em;border-bottom:1px solid var(--input)}
+.card.tinted .cardbar{border-bottom:.15em solid var(--accent)}
+.cardbar .short{display:none}
+.cardbar .more{font-weight:900;line-height:1.4;padding-left:.75em;padding-right:.75em}
+.cardmenu{display:flex;flex-direction:column;gap:.5em;margin-top:.75em}
+@media(max-width:42rem){.cardbar{gap:.35em;padding:.4em .6em}.cardbar .btn{font-size:.85em;padding:.3em .65em}.cardbar .long{display:none}.cardbar .short{display:inline}}
+
+/* ---------- страницы карточки: значки и перелистывание ---------- */
+.pagenav{flex:none;display:flex;align-items:flex-end;justify-content:space-around;gap:.2em;padding:.35em .4em .3em;border-bottom:1px solid var(--input)}
+.card.tinted .pagenav{border-bottom:.15em solid var(--accent)}
+.pagetab{--page:#c53131;--on-page:#fff;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;background:transparent;border:0;color:var(--text);cursor:pointer;font:inherit}
+.card.tinted .pagetab{--page:var(--accent);--on-page:var(--bg-text)}
+.pagetab .ti{width:38px;height:38px;box-sizing:border-box;padding:8px;border-radius:50%;background:var(--input);opacity:.75;transition:width .2s,height .2s,padding .2s,background-color .2s,opacity .2s}
+.pagetab .pagelabel{max-width:100%;font-size:.68rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7}
+.pagetab:hover .ti,.pagetab:focus-visible .ti{opacity:1}
+.pagetab.on .ti{width:52px;height:52px;padding:11px;background:var(--page);color:var(--on-page);opacity:1;box-shadow:0 3px 10px #0006}
+.pagetab.on .pagelabel{font-weight:800;opacity:1}
+/* карточка всегда во всю высоту: страницы разной длины не должны менять её размер */
+.main>.card.sheetcard{height:100%}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:.6em;padding:.5em 1.25em 0}
+.pagehead h3{margin:.2em 0}
+@media(max-width:420px){.pagetab .pagelabel{font-size:.62rem}.pagetab .ti{width:34px;height:34px;padding:7px}.pagetab.on .ti{width:46px;height:46px;padding:10px}}
+/* на низком экране (телефон боком) значки без подписей, чтобы не отнимать место у страницы */
+@media(max-height:480px){.pagetab{min-height:40px;justify-content:center}.pagenav{padding:.15em .4em}.pagetab .pagelabel{display:none}.pagetab .ti{width:28px;height:28px;padding:6px}.pagetab.on .ti{width:36px;height:36px;padding:8px}}
+.leafbox{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.leafbox>.body{flex:1;min-height:0;background:var(--content);touch-action:pan-y pinch-zoom}   /* вбок — наш свайп, вниз — обычная прокрутка */
+.pagecopy{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ti{width:1.2em;height:1.2em;display:grid;flex:none}
+.ti svg{width:100%;height:100%;display:block}
+.ti svg[viewBox='0 0 24 24']{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbody{overflow-x:clip}
+
+/* ранги специализаций: ползунок 0–5 цветом типа, как на poke5e.app */
+.speccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:.6em;margin:.6em 0}
+.speccard{display:flex;flex-direction:column;gap:.35em;min-width:0;border:2px solid var(--input);border-radius:1em;padding:.6em .75em}
+.speccard.on{border-color:var(--success);box-shadow:inset 0 0 0 2px var(--success)}
+.speccard p{margin:0}
+.speccard .rank{margin-top:auto}
+.speccount{margin:.4em 0}
+.speccount.over{color:var(--danger-text)}
+.rank{--thumb:1.9em;position:relative;display:block;height:var(--thumb);margin-top:.15em}
+.rank::before{content:"";position:absolute;inset:.25em 0;border-radius:1em;background:var(--c);filter:brightness(.7)}
+.rank i{position:absolute;top:calc(50% - .22em);width:.45em;height:.45em;border-radius:50%;background:var(--c);left:calc((100% - var(--thumb)) * var(--n) / 5 + var(--thumb) / 2 - .22em);filter:brightness(1.25)}
+.rank i:nth-of-type(1){--n:0}.rank i:nth-of-type(2){--n:1}.rank i:nth-of-type(3){--n:2}.rank i:nth-of-type(4){--n:3}.rank i:nth-of-type(5){--n:4}.rank i:nth-of-type(6){--n:5}
+.rank input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.rank input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb);background:transparent;border:0}
+.rank input::-moz-range-thumb{width:var(--thumb);height:var(--thumb);background:transparent;border:0}
+.rank input:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:1em}
+.rank output{position:absolute;top:0;left:calc((100% - var(--thumb)) * var(--v) / 5);width:var(--thumb);height:var(--thumb);display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--c);color:#fff;font-weight:800;text-shadow:0 1px 2px #000a;box-shadow:0 .15em .4em #0006;pointer-events:none}
+.pips{letter-spacing:.1em;white-space:nowrap}
+/* красная метка на закрашенной карточке покемона: свой цвет может с ней слиться, поэтому плашка */
+.bubble.on .warn,.bubble:hover .warn{background:var(--danger);color:#fff;border-radius:1em;padding:0 .5em}
+
+/* ---------- преимущество и помеха ---------- */
+.rollbox{margin:0 0 .8em;padding:.6em .7em;border:1px solid var(--input);border-radius:1em}
+.rollhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4em}
+.seg{display:inline-flex;border-radius:99em;overflow:hidden;background:var(--input)}
+.seg button{border:0;background:none;color:inherit;font:inherit;font-size:.85em;padding:.4em .8em;min-height:2.4em;cursor:pointer}
+.seg button.on{background:#444;color:#fff;font-weight:700}
+.seg button.adv.on{background:#2e7d32}
+.seg button.dis.on{background:#b3261e}
+.rollnow{list-style:none;margin:.5em 0 0;padding:0;font-size:.85em}
+.rollnow li{padding:.2em 0 .2em .6em;border-left:.25em solid #2e7d32;margin-top:.25em}
+.rollnow li.dis{border-color:#b3261e}
+.fxrow{display:flex;flex-wrap:wrap;gap:.35em;margin-top:.5em}
+.fx{border:1px solid var(--input);background:none;color:inherit;font:inherit;font-size:.8em;border-radius:99em;padding:.4em .75em;min-height:2.3em;cursor:pointer}
+.fx.on{background:#444;border-color:#444;color:#fff;font-weight:700}
+.fx.on.adv{background:#2e7d32;border-color:#2e7d32}
+.fx.on.dis{background:#b3261e;border-color:#b3261e}
+.fx:disabled{opacity:.45;cursor:default}
+.rollbox details{margin-top:.4em}
+.rollbox details ul{margin:.3em 0 0;padding-left:1.2em}
+.buffs{margin:0 0 .8em}
+.buffs h3{margin:.2em 0}
+.buffs ul{margin:0;padding-left:1.2em;font-size:.9em}
+.buffs p{margin:.2em 0}
+/* значок на самой кнопке броска: ▲ преимущество, ▼ помеха */
+.roll.adv>b::after,.roll.dis>b::after,.attrs .roll.adv::after,.attrs .roll.dis::after{content:" ▲";color:#6fdc74;font-size:.8em}
+.roll.dis>b::after,.attrs .roll.dis::after{content:" ▼";color:#ff8a80}
+.move .stats .roll.adv>b::after{color:#2e7d32}
+.move .stats .roll.dis>b::after{color:#c62828}
+html.night .move .stats .roll.adv>b::after{color:#6fdc74}
+html.night .move .stats .roll.dis>b::after{color:#ff8a80}
+.dice-chips .why{display:block;flex-basis:100%;font-size:.7em;font-weight:400;opacity:.9;text-align:center}
+.dice-chips{flex-wrap:wrap;justify-content:center}
+
+/* ---------- рюкзак и круговое меню ---------- */
+.art{position:relative}
+.bag{width:46px;height:46px;flex:none;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid var(--content);background:#26252f;color:#fff;box-shadow:0 3px 10px #0006;cursor:pointer;transition:transform .15s}
+.bag svg,.wheel-item svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bag svg{width:26px;height:26px}
+.bag:hover{transform:scale(1.08)}
+.bag.hasmega{border-color:#c862e0;box-shadow:0 0 0 2px #e8862c88,0 3px 10px #0006}
+.card.tinted .bag:not(.hasmega){border-color:var(--accent)}
+.art>.bag{position:absolute;left:-10px;top:-8px;z-index:3}
+.sheethead .bag{width:36px;height:36px;margin:-5px 0;border-color:#fff8;display:none}
+.sheethead .bag svg{width:21px;height:21px}
+.bag .ballicon{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;transform:scale(1.05)}
+.sheethead .bag.show{display:grid}
+/* рюкзак в шапке не должен переносить заголовок на вторую строку и сдвигать значки страниц */
+.sheethead:has(.bag.show) h2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wheel{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:#fff}
+#wheel::backdrop{background:rgba(10,8,20,.55);animation:wheel-fade .2s both}
+.wheel-disc,.wheel-hub,.wheel-item{position:absolute;left:var(--cx);top:var(--cy);transform:translate(-50%,-50%)}
+.wheel-disc{width:calc(var(--r) * 2 + 76px);height:calc(var(--r) * 2 + 76px);border-radius:50%;background:radial-gradient(circle,#26252fee 0 28%,#26252fb8 60%,#26252f99);box-shadow:0 8px 30px #0008;animation:wheel-grow .26s cubic-bezier(.2,1,.4,1) both}
+.wheel-hub{width:54px;height:54px;border-radius:50%;border:2px solid #fff9;background:#12111a;color:#fff;font-size:22px;cursor:pointer;animation:wheel-hub .26s cubic-bezier(.2,1,.4,1) both}
+.wheel-item{width:68px;height:68px;border-radius:50%;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#f4f4f8;color:#22212b;font:inherit;cursor:pointer;box-shadow:0 4px 12px #0007;
+  transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y)));animation:wheel-fly .34s cubic-bezier(.2,1.35,.4,1) both;animation-delay:calc(var(--i) * 24ms)}
+.wheel-item svg{width:26px;height:26px}
+.wheel-item span{font-size:11px;line-height:1.1;font-weight:700;white-space:nowrap}
+/* цвет по смыслу действия; красный — только у удаления */
+.wheel-item.w-rest{background:#47761f;color:#fff}          /* отдых и лечение — зелёный */
+.wheel-item.w-inventory{background:#86551f;color:#fff}     /* сумка — кожаный коричневый */
+.wheel-item.w-edit{background:#2457c5;color:#fff}          /* правка — синий */
+.wheel-item.w-level{background:#f5b800;color:#241c00}      /* новый уровень — золотой */
+.wheel-item.w-evolve{background:#6fdcf0;color:#06323a}     /* эволюция — голубое свечение */
+.wheel-item.w-transfer{background:#0f766e;color:#fff}      /* обмен — бирюзовый */
+.wheel-item.w-box{background:#4b5a70;color:#fff}           /* бокс — серо-стальной */
+.wheel-item.w-share,.wheel-item.w-files{background:#0369a1;color:#fff}
+.wheel-item.w-color{background:linear-gradient(135deg,#ffd54a,#7bdc95 40%,#6cb4ff 70%,#c3a2ff);color:#17161f}
+.wheel-item.w-mega{background:linear-gradient(135deg,#4c1d95,#7c3aed 55%,#2563eb);color:#fff}
+.wheel-item.w-megaend{background:#6b5b95;color:#fff}
+.wheel-item.w-remove{background:#b3261e;color:#fff}
+.wheel-item:hover,.wheel-item:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@keyframes wheel-fade{from{opacity:0}}
+@keyframes wheel-grow{from{transform:translate(-50%,-50%) scale(.15);opacity:0}}
+@keyframes wheel-hub{from{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(-120deg)}}
+@keyframes wheel-fly{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+/* сворачивание: кнопки улетают в центр в обратном порядке, крестик возвращается в рюкзак */
+#wheel.closing *{pointer-events:none}
+#wheel.closing .wheel-item{animation:wheel-back .18s ease-in both;animation-delay:calc((var(--n) - 1 - var(--i)) * 10ms)}
+#wheel.closing .wheel-disc{animation:wheel-shrink .2s ease-in .05s both}
+#wheel.closing .wheel-hub{animation:wheel-home .25s ease-in both}
+#wheel.closing::backdrop{animation:wheel-unfade .25s both}
+@keyframes wheel-back{to{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+@keyframes wheel-shrink{to{transform:translate(-50%,-50%) scale(.15);opacity:0}}
+@keyframes wheel-home{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(-120deg);opacity:0}}
+@keyframes wheel-unfade{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#wheel *,#wheel::backdrop,.sheethead .bag.show{animation:none!important;transition:none!important}}
+
+/* ---------- обмен покемонами ---------- */
+.tradecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.6em;margin:.6em 0}
+.tradecard{border:1px solid #8886;border-radius:10px;padding:.5em .7em;min-width:0;overflow-wrap:anywhere}
+.tradecard h4{margin:.1em 0 .3em;border:0;padding:0}
+.tradecard p{margin:.35em 0}
+.tradeart{height:110px;display:flex;align-items:center;justify-content:center}
+.tradeart img{max-height:110px;max-width:100%;object-fit:contain}
+.tradeoks{display:flex;flex-wrap:wrap;gap:.4em}
+.tradeok{border:1px solid #8886;border-radius:999px;padding:.2em .8em;font-size:.85em}
+.tradeok.on{background:#2f7d3a;border-color:#2f7d3a;color:#fff}
+.tradepick{display:flex;align-items:center;gap:.5em;text-align:left}
+.tradebar{display:flex;align-items:center;flex-wrap:wrap;gap:.6em;border:1px dashed currentColor;border-radius:8px;padding:.3em .6em}
+.tradetag{font-weight:700}
+.xpadd{justify-content:flex-end;align-items:center;gap:.4em;margin-top:.3em}
+.xpadd input{width:7em}
+#tradecode{flex:1;min-width:0;text-transform:uppercase}
+
+/* ---- карточка покемона в духе игры ---- */
+.move .head{background:var(--c)}
+.card.gamemon{background:#d52c3e}
+.gamemon>header.sheethead.gh{background:#101010;color:#fff;border:0;padding:.35em .9em .35em .5em;gap:.6em;clip-path:polygon(0 0,100% 0,calc(100% - .9em) 100%,0 100%)}
+.gamemon .gh h2{color:#fff;margin:0;flex:1;min-width:0}
+.gamemon .gh .back{color:#fff}
+.gamemon .gh .gno{display:inline-flex;align-items:baseline;gap:.25em;background:#f0643c;color:#fff;font-weight:800;padding:.15em .6em;transform:skewX(-14deg)}
+.gamemon .gh .gno small{font-size:.65em;font-weight:600}
+.gamemon .gh .glv{font-weight:600;white-space:nowrap}
+.gamemon .gh .glv b{font-size:1.25em}
+.gamemon .pagenav{background:transparent;border:0;padding:.5em .4em .2em}
+.gamemon .pagetab{color:#fff}
+.gamemon .pagetab .ti{background:#ffffff33;opacity:1;color:#fff}
+.gamemon .pagetab.on .ti{background:#101010;color:#fff;box-shadow:0 0 0 .18em #fff}
+.gamemon .pagetab .pagelabel{opacity:.9}
+.gamemon .leafbox>.body{background:linear-gradient(112deg,#d52c3e 0,#d52c3e 20%,var(--input) 20.1%,var(--input) 100%);color:var(--text)}
+.gamemon .tabbody>section,.gamemon .tabbody>.side-art,.gamemon .tabbody>.audit{background:var(--content);color:var(--text);border-radius:.9em;margin:.5em .5em;padding:.6em .8em;box-shadow:0 .15em .5em #0003}
+.gamemon .tabbody>.side-art{display:flex}
+.gamemon .tabbody h3{background:#101010;color:#fff;margin:.2em -.8em .5em;padding:.2em .9em;font-size:.95em;clip-path:polygon(0 0,100% 0,calc(100% - .8em) 100%,0 100%)}
+.gamemon .radar{display:block;margin:.2em auto;width:min(15em,80%)}
+.radar .rg{fill:none;stroke:var(--text);stroke-opacity:.3;stroke-width:1}
+.radar .rs{fill:#7e7bf0cc;stroke:#4a46c8;stroke-width:2}
+.radar .rl{font:700 11px system-ui;fill:#2d6fcf}.radar .rv{font:600 11px system-ui;fill:var(--text)}
+/* приёмы — цветные полосы с чёрным хвостом, как в бою */
+.gamemon .move{border:0;background:none;box-shadow:none;margin:.5em 0}
+.gamemon .move .head{background:color-mix(in srgb,var(--c) 52%,#fff);color:#111;border-radius:1.8em 0 0 1.8em;padding:.45em 1em;position:relative;overflow:hidden}
+.gamemon .move .head .row{padding-right:0}
+.gamemon .move .head .num{background:#fff;border-radius:.4em}
+/* карточка покемона как в игре: данные слева, покемон справа, на любой ширине */
+.gamemon .tabbody>.side-art{flex-direction:row!important;align-items:flex-start;gap:.8em}
+.gamemon .side-art>.facts{flex:1 1 0;min-width:0}
+.gamemon .side-art>.art{flex:0 0 min(40%,17em);width:min(40%,17em);align-self:flex-start;position:sticky;top:.6em}
+.gamemon .side-art>.art .frame{width:100%;height:auto;aspect-ratio:1;border:0;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--content) 55%,#7cd0f0) 0,transparent 72%);overflow:visible}
+.gamemon .side-art>.art .frame img{filter:drop-shadow(0 .3em .35em #0004)}
+@media(max-width:34rem){.gamemon .side-art>.art{flex-basis:36%;width:36%}.gamemon .side-art .facts .row{flex-wrap:wrap}}
+/* в карточке покемона голубая полоса — опыт до следующего уровня, как в игре; кости хитов остаются числом */
+.gamemon .hdb .meter{display:none}
+.gamemon .hdb{margin:.2em 0!important}
+.gamemon .facts .meter{height:.6em;border-radius:1em}
+
+/* ================= игровой интерфейс листа ================= */
+.gamestage{display:block;padding:0 0 3.5em}
+.gtop{display:flex;align-items:center;gap:.8em;padding:.7em .9em .3em;position:relative;z-index:3}
+.gohome{display:inline-flex;align-items:center;gap:.35em;background:#101010;color:#fff;border-radius:2em;padding:.4em 1.1em .4em .5em;font-weight:800;text-decoration:none;box-shadow:0 .15em .5em #0004}
+.gohome svg{width:1.4em;height:1.4em}
+.gohome:hover{background:#e5322d}
+.gchar{max-width:16em}
+.gwrap{display:flex;gap:.7em;align-items:flex-start;padding:.3em .9em;position:relative;z-index:2}
+.railbox{flex:none;width:3.9em;position:sticky;top:.6em;z-index:6}
+.rail{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:.25em;width:3.9em;padding:.35em;border-radius:1.8em;background:#101010;color:#fff;overflow:hidden;transition:width .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 .2em .7em #0006}
+.rail:hover,.rail.open,.rail:focus-within{width:14em}
+.railbtn,.railtoggle{display:flex;align-items:center;gap:.8em;border:0;background:none;color:inherit;border-radius:1.6em;padding:.2em;cursor:pointer;font:inherit;text-align:left}
+.railbtn i,.railtoggle svg{flex:none;width:2.5em;height:2.5em;padding:.35em;display:block;border-radius:50%}
+.railbtn svg{width:100%;height:100%;display:block}
+.railtoggle{display:none}
+.railbtn span{white-space:nowrap;font-weight:800;font-size:1.05em;opacity:0;transition:opacity .2s .05s}
+.rail:hover .railbtn span,.rail.open .railbtn span,.rail:focus-within .railbtn span{opacity:1}
+.railbtn:hover,.railbtn:focus-visible{background:#ffffff22}
+.railbtn.on{background:#fff;color:#101010}
+.gcard{flex:1;min-width:0}
+.gcard>.main{display:block;width:100%;max-width:none;margin:0}
+@media(max-width:46rem){.railtoggle{display:block}.railbox,.rail{width:3.4em}.rail:hover{width:3.4em}.rail.open{width:13em}.rail:focus-within{width:3.4em}.rail.open:focus-within{width:13em}.rail:hover .railbtn span,.rail:focus-within .railbtn span{opacity:0}.rail.open .railbtn span{opacity:1}.gwrap{padding:.3em .4em;gap:.4em}}
+
+/* оверлеи */
+.ov{--ovt:#111;--pill:#fff;--pilltxt:#111;position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:minmax(19em,38%) 1fr;grid-template-rows:auto minmax(0,1fr);color:var(--ovt);overflow:hidden}
+html.night .ov{--ovt:#f2f2f6;--pill:#2a2d3a;--pilltxt:#eee}
+.ov-party{--ovA:#d52c3e;--ovB:#f2f5fb}html.night .ov-party{--ovA:#8c1f2d;--ovB:#1b1e29}
+.ov-bag{--ovA:#fbf0f3;--ovB:#e9a620}html.night .ov-bag{--ovA:#232634;--ovB:#8a6410}
+.ov-dex{--ovA:#f6efee;--ovB:#f06a3c}html.night .ov-dex{--ovA:#232634;--ovB:#9c3d1d}
+.ovbg{position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,var(--ovA) 0 36%,var(--ovB) 36.1%)}
+.ov-dex .ovbg{background:linear-gradient(112deg,var(--ovA) 0 42%,var(--ovB) 42.1%)}
+.ov-bag{--bagtxt:#111}html.night .ov-bag{--bagtxt:#f2f2f6}
+.ovhead{grid-column:1/-1;display:flex;align-items:center;gap:.7em;padding:.7em 1em .3em;flex-wrap:wrap}
+.ovhead h1{margin:0;font-size:clamp(1.5em,4.5vw,2.8em);text-transform:uppercase;font-weight:900;letter-spacing:.01em;color:var(--ovt)}
+.ovhead .ovico{width:2.4em;height:2.4em;color:var(--ovt)}.ovico svg{width:100%;height:100%;display:block}
+.ovback{width:2.6em;height:2.6em;border:0;border-radius:50%;background:#101010;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 .15em #fff}
+.ovback svg{width:1.5em;height:1.5em}.ovback:hover{background:#e5322d}
+.ovadd{margin-left:auto}.ovmoney{margin-left:auto;font-weight:700}.ovmoney b{font-size:1.2em}
+.ovlist{list-style:none;margin:0;padding:.5em .9em 1.2em 1.9em;overflow-y:auto;display:flex;flex-direction:column;gap:.55em;align-self:stretch;min-height:0}
+.ovlist .ovsep{font-weight:800;text-transform:uppercase;font-size:.85em;margin-top:.6em;color:var(--ovt)}
+.ovnone{padding:.8em;opacity:.8}
+.pm{display:grid;grid-template-columns:3.6em 1fr auto;grid-template-areas:"sp n n" "sp b b" "sp h l";align-items:center;column-gap:.5em;row-gap:.1em;position:relative;width:100%;padding:.45em 1.2em .45em .5em;border:0;border-radius:2.4em;background:var(--pill);color:var(--pilltxt);text-align:left;cursor:pointer;box-shadow:0 .15em .45em #0003;font:inherit}
+.pmsp{grid-area:sp;display:grid;place-items:center}.pmsp .sprite{grid-area:auto;width:3.1em;height:3.1em}
+.pmn{grid-area:n;display:flex;justify-content:space-between;gap:.4em;font-size:1.12em}
+.pmbar{grid-area:b;height:.5em;background:#8886;border-radius:1em;overflow:hidden}
+.pmbar i{display:block;height:100%;background:hsl(119 100% 40%)}.pmbar i.mid{background:#e0a800}.pmbar i.low{background:#d52c3e}
+.pmhp{grid-area:h;font-weight:800;font-size:1.1em}.pmlv{grid-area:l;text-align:right;font-size:1.05em}
+.pm.sel{background:#101010;color:#fff}
+html.night .pm.sel{box-shadow:0 0 0 .14em #fff}
+.pm.sel::before,.pm:hover::before{content:"";position:absolute;left:-1.5em;top:50%;width:1.05em;height:1.05em;border:.3em solid #fff;border-left:0;border-bottom:0;transform:translateY(-50%) rotate(45deg);filter:drop-shadow(0 0 .12em #000)}
+.pm.ko{opacity:.65}
+.gn{font-style:normal;font-weight:900}.gn.m{color:#3a8cf0}.gn.f{color:#ee4a4a}
+.ovart{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:.5em 1.5em;overflow:hidden}
+.ovpic{display:grid;place-items:center;min-height:0}
+.ovpic img{max-height:min(62vh,34em);max-width:100%;object-fit:contain;filter:drop-shadow(0 .5em .6em #0005)}
+.ovcap{margin:.4em 0 0;display:flex;gap:.6em;align-items:center;flex-wrap:wrap;justify-content:center;font-size:1.1em}
+.ovhint{grid-column:2;margin:0;padding:0 1.5em .8em;text-align:center;font-size:.8em;opacity:.8}
+/* сумка */
+.ov-bag .ovlist.compact{padding-right:.5em}.ov-bag .pm{font-size:.92em}
+.bagpane{position:relative;padding:.4em 1.4em 1em;overflow-y:auto;color:var(--bagtxt);min-height:0}
+.bagtabs{display:flex;gap:.35em;flex-wrap:wrap;margin-bottom:.6em}
+.bagtabs button{border:0;border-radius:1.4em;padding:.4em 1em;background:#ffffffaa;color:#111;cursor:pointer;font:inherit;font-weight:700}
+html.night .bagtabs button{background:#ffffff22;color:#fff}
+.bagtabs button.on{background:#101010;color:#fff}
+.baglist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15em}
+.bagitem{display:grid;grid-template-columns:2.4em 1fr auto 3ch;align-items:center;gap:.5em;width:100%;padding:.3em 1em .3em .4em;border:0;border-radius:2em;background:none;color:inherit;font:inherit;font-size:1.1em;text-align:left;cursor:pointer}
+.bagitem img{width:2em;height:2em;object-fit:contain;image-rendering:pixelated}.bagitem .noimg{width:2em;height:2em}
+.bagitem b{text-align:right}.bagitem:hover{background:#ffffff55}
+.bagitem.sel{background:#101010;color:#fff}
+.baglist>li{position:relative}
+.bagmenu{position:absolute;right:1.2em;top:calc(100% - .5em);z-index:5;display:flex;flex-direction:column;padding:.4em;border-radius:.8em;background:var(--pill);color:var(--pilltxt);box-shadow:0 .3em 1.2em #0006;animation:ovpop .18s ease-out}
+.bagmenu button{border:0;background:none;color:inherit;font:inherit;font-size:1.1em;text-align:left;padding:.35em 1.2em;border-radius:2em;cursor:pointer}
+.bagmenu button:hover:not(:disabled),.bagmenu button:focus-visible{background:#101010;color:#fff}.bagmenu button:disabled{opacity:.4}
+.bagpick{margin:.6em 0;padding:.5em .9em;border-radius:1em;background:#101010;color:#fff}
+.bagdesc{margin-top:1em;border-top:.35em solid #e5871f;padding-top:.4em}.bagdesc b{display:inline-block;background:#e5871f;color:#fff;padding:.1em 1em;margin-bottom:.3em}.bagdesc p{margin:.2em 0}
+/* покедекс */
+.ov-dex{grid-template-columns:minmax(14em,40%) 1fr}
+.dxcount{font-weight:800;font-size:1.2em;background:#0003;color:#fff;border-radius:.7em;padding:.15em .7em}.dxcount small{font-weight:600;font-size:.65em;margin-left:.25em}
+.dxq{max-width:13em}.dxfake{display:inline-flex;align-items:center;gap:.4em;font-weight:700}
+.dxlist{list-style:none;margin:0;padding:.4em 1.2em 1em .5em;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:.15em}
+.dx{display:grid;grid-template-columns:3.2em 4.2em 1fr 1.8em;align-items:center;gap:.4em;width:100%;height:3.3em;padding:0 1em 0 .2em;border:0;border-radius:2em;background:none;color:#fff;font:inherit;font-size:1.1em;text-align:left;cursor:pointer;content-visibility:auto}
+.dxsp{display:grid;place-items:center}.dxsp img{width:2.8em;height:2.8em;object-fit:contain;image-rendering:pixelated}
+.dxno{font-weight:700;opacity:.9}.dxn{font-weight:800}
+.dxball{width:1.2em;height:1.2em;border-radius:50%;border:.22em solid currentColor;box-sizing:border-box}.dxball.on{background:currentColor}
+.dx:hover,.dx.sel{background:#101010}
+.dx.sel{box-shadow:0 0 0 .12em #fff}
+.dxart .ovcap{color:var(--ovt)}
+.dxinfo{margin:.5em 1.4em;display:flex;flex-direction:column;gap:.6em;min-height:0;overflow-y:auto}
+.dxtitle{display:flex;align-items:center;gap:.8em;background:#101010;color:#fff;padding:.4em 1em;font-size:1.3em;flex-wrap:wrap}
+.dxtitle .dxno{background:#e5622d;padding:.05em .6em;margin:-.4em 0 -.4em -1em;align-self:stretch;display:flex;align-items:center}
+.dxinfo table{border-collapse:collapse;width:100%;background:var(--pill);color:var(--pilltxt)}
+.dxinfo th{width:35%;text-align:center;background:#d8d8d8;color:#111;padding:.4em;font-weight:600}html.night .dxinfo th{background:#3a3d4b;color:#eee}
+.dxinfo td{padding:.4em 1em}.dxinfo tr+tr>*{border-top:.15em solid #8883}
+.dxdesc{background:var(--pill);color:var(--pilltxt);padding:.7em 1em;margin:0;font-size:1.05em}
+@media(max-width:46rem){
+  .ov{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .ov-dex{grid-template-columns:1fr}
+  .ovbg{background:linear-gradient(170deg,var(--ovA) 0 22%,var(--ovB) 22.1%)}
+  .ov-party .ovart,.ov-party .ovhint,.ov-bag .ovart{display:none}
+  .ov-dex .ovart:not(.big){display:none}.ov-dex .ovart.big{max-height:34vh;grid-row:auto;padding-top:.2em;padding-bottom:.2em}.ov-dex .ovart.big .ovpic{max-height:100%}.ov-dex .ovart.big .ovpic img{max-height:calc(34vh - .6em);width:auto}
+  .ov-bag{grid-template-rows:auto auto minmax(0,1fr)}.ov-bag .ovlist.compact{max-height:34vh}
+  .ovlist{padding-left:1.7em}
+  .ov-dex .ovbg{background:linear-gradient(170deg,var(--ovA) 0 14%,var(--ovB) 14.1%)}
+  .ov-dex.dexd{grid-template-rows:auto auto minmax(0,1fr)}
+  .ov-dex.dexd .ovart.big{height:34vh;max-height:none}
+}
+/* анимации открытия: только при открытии, не при каждой перерисовке */
+@keyframes ovfade{from{opacity:0}to{opacity:1}}
+@keyframes ovslide{from{transform:translateX(-14%) skewX(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes ovrow{from{opacity:0;transform:translateX(-2.5em)}to{opacity:1;transform:none}}
+@keyframes ovpic{from{opacity:0;transform:translateX(2.5em) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ovpop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.ov.fresh{animation:ovfade .18s ease-out}
+.ov.fresh .ovbg{animation:ovslide .38s cubic-bezier(.2,.8,.2,1)}
+.ov.fresh .ovlist>li,.ov.fresh .baglist>li{animation:ovrow .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+.ov.fresh .ovhead{animation:ovrow .3s ease-out both}
+.ovpic{animation:ovpic .3s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){.ov.fresh,.ov.fresh *,.ovpic{animation:none!important}}
+/* приёмы в карточке покемона: свёрнуты, раскрываются нажатием, прошлый сворачивается */
+.gamemon .move .stats,.gamemon .move .info{display:none}
+.gamemon .move.open .stats,.gamemon .move.open .info{display:block;animation:ovpop .2s ease-out}
+.gamemon .move .head{cursor:pointer}
+.gamemon .move .head::after{content:"▾";position:absolute;right:.7em;top:.4em;opacity:.7;transition:transform .2s}
+.gamemon .move.open .head::after{transform:rotate(180deg)}
+
+/* пока открыт оверлей, плавающие кнопки не мешают */
+body:has(.ov) #music,body:has(.ov) .tray{display:none}
+.gamemon .move .head .row{padding-right:1.5em!important}
+.gamemon .gh .back{display:inline-block;font-size:1.9em;line-height:1;padding:0 .25em;cursor:pointer}
+.gbadges{display:flex;gap:.5em;align-items:center;margin-left:auto}
+
+/* страница тренера листается, а фон остаётся на месте */
+.gamestage{overflow-x:hidden;overflow-y:auto}
+.gamestage>.backdrop{position:fixed;top:0;bottom:0}
+button.gohome{border:0;cursor:pointer;font:inherit}
+
+/* ---------- карта тренера: всё на одном экране, как на листе персонажа ---------- */
+.tsheet{--tsA:var(--accent,#b23a5e);--tsT:color-mix(in srgb,var(--tsA) 24%,#15151b);--tsP:color-mix(in srgb,var(--tsA) 52%,#101016);display:grid;gap:.6em;align-items:start;padding:.3em .2em .6em;font-size:clamp(.68rem,1.85vh,1.1rem);grid-template-columns:minmax(12em,16em) minmax(13em,17.5em) minmax(0,1fr);grid-template-areas:"strip strip strip" "side skills col"}
+.tsstrip{grid-area:strip;display:grid;grid-template-columns:6fr 4fr;gap:.5em;min-width:0}
+.tsside{grid-area:side;display:flex;flex-direction:column;gap:.6em;min-width:0}
+.tsskills{grid-area:skills}
+.tscol{grid-area:col;display:flex;flex-direction:column;gap:.6em;min-width:0}
+.tsheet .art{position:relative;width:100%}
+.tsheet .art>.bag{left:-8px;top:-8px}
+.tsheet .art .frame{width:100%;height:auto;aspect-ratio:10/12;border:.18em solid var(--tsA);border-radius:.6em .6em 1.4em .6em}
+.tsheet .art .frame img{object-fit:cover;object-position:top}
+.tstiles,.tstiles2{display:grid;gap:.5em;min-width:0}
+.tstiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tstiles2{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tstile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;text-align:center;padding:.3em .4em .4em;background:var(--tsT);color:#fff;border:.15em solid var(--tsA);clip-path:polygon(.6em 0,100% 0,100% calc(100% - .6em),calc(100% - .6em) 100%,0 100%,0 .6em);min-width:0}
+.tstile .tslabel{font-size:.68em;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.tstile .tsbig{font-size:1.5em;line-height:1.1}.tstile .tsbig small{font-size:.5em}
+.tstile.tshp,.tstile.tsxp{grid-column:span 2}
+.tstile.tsxp .tsbig{font-size:1.4em}
+.tshpv{display:flex;align-items:baseline;gap:.3em;font-size:1.5em;font-weight:800}
+.tsinput{width:2.8em;font:inherit;font-weight:800;text-align:center;border:0;border-bottom:.08em dashed #fff8;background:transparent;color:inherit;padding:0}
+.tshpctl{display:flex;gap:.25em;align-items:stretch;justify-content:center;font-size:.9em}
+.tsamt{width:4.6em;border:.1em solid #fff5;border-radius:.3em;text-align:center;font:inherit;background:#0006;color:#fff;min-width:0}
+.tsminus,.tsplus{border:0;color:#fff;font:inherit;font-weight:900;width:2em;cursor:pointer;border-radius:.3em}
+.tsminus{background:#a31515}.tsplus{background:#1f7a3a}
+.tsfull{border:0;background:#1d5fa8;color:#fff;font:inherit;font-weight:800;cursor:pointer;border-radius:.4em;padding:.25em .8em;font-size:.85em}
+.tslink{background:none;border:0;color:inherit;opacity:.8;font:inherit;font-size:.75em;text-decoration:underline;cursor:pointer;padding:.1em;list-style:none}
+.tsxp.ready{box-shadow:0 0 0 .2em #f2c230}
+.tsini{padding:.15em}.tsini .initbtn{display:flex;flex-direction:column;align-items:center;gap:0;font-size:.68em;padding:.2em .3em;line-height:1.15;white-space:normal;text-align:center;width:100%}.tsini .initbtn b{font-size:1.9em}
+.tsabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4em;min-width:0}
+.tsab{display:flex;flex-direction:column;align-items:center;gap:0;padding:.25em .15em .35em;background:var(--tsT);color:#fff;border:.15em solid var(--tsA);border-radius:.5em .5em 1em 1em;cursor:pointer;font:inherit;min-width:0}
+.tsab .tslabel{font-size:.68em;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.tsab b{font-size:1.4em;line-height:1.1}.tsab small{font-size:.75em;opacity:.8;border:.1em solid #fff4;border-radius:1em;padding:0 .6em}
+.tsab:hover,.tsab:focus-visible{background:var(--tsA)}
+.tspanel{background:var(--tsP);color:#fff;padding:.4em .6em .6em;clip-path:polygon(0 0,calc(100% - 1.1em) 0,100% 1.1em,100% 100%,0 100%);min-width:0}
+.tspanel h3{margin:0 0 .3em;font-size:1.05em;color:inherit;border:0}
+.tsrows{display:grid;grid-template-columns:1fr;gap:.2em}
+.tsrows.two{grid-template-columns:1fr 1fr}
+.tsrows .prof{background:#ffffff1f;color:#fff;border-radius:.25em;padding:.12em .45em;font-size:.9em;line-height:1.2}
+.tsrows .prof:hover,.tsrows .prof:focus-visible{background:#ffffff40}
+.tsrows .prof.sense:hover{background:#ffffff1f}
+.tsrows.sensegrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em}
+.tsrows .prof.sense{display:flex;flex-direction:column;align-items:center;gap:0;padding:.15em .1em;font-size:.85em}.tsrows .prof.sense b{font-size:1.4em;line-height:1.1}.tsrows .prof.sense span{font-size:.8em;opacity:.85}
+.tspanel .tiny{opacity:.85}
+.tschips{display:flex;flex-wrap:wrap;gap:.3em}
+.tschip{border:0;border-radius:2em;padding:.15em .6em;background:#ffffff26;color:#fff;font:inherit;font-size:.85em;cursor:pointer}
+.tschip:hover{background:#ffffff48}
+.tschip.cond{background:#000a}.tschip.fixed{cursor:default}
+.tscond{margin:.2em 0 .4em}.tscond p{margin:.15em 0 0;line-height:1.25;font-size:.8em}
+.tsprot{display:grid;grid-template-columns:1fr 1fr;gap:.6em;align-items:start}
+.tsprot .tspanel{max-height:11em;overflow:auto}
+.tsprot .rollbox{display:flex;flex-direction:column;justify-content:center;gap:.3em;padding:.4em .6em}
+.tsadd{display:flex;flex-wrap:wrap;gap:.3em;margin-top:.3em}.tsadd select{max-width:100%;font:inherit;font-size:.85em}
+.tsmore{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:.5em}
+.tstile.small{padding:.25em .5em .35em;font-size:.95em}.tstile.small b{font-size:1.25em}
+.tstile.small.wide{align-items:stretch}
+.tstile.small .wallet{color:#fff}.tstile.small .wallet *{color:inherit}.tstile.small .wallet input{color:#fff}
+.tshd{display:flex;gap:.3em;align-items:baseline;font-weight:800;font-size:1.15em}
+.tshd input{width:2.8em;text-align:center}
+.tscol .rollbox{margin:0}
+.tsheet .hint{margin:0}
+@container tsc (max-width:62rem){
+  .tsheet{font-size:1rem;grid-template-columns:1fr 1fr;grid-template-areas:"strip strip" "side skills" "col col"}
+  .tsstrip{grid-template-columns:1fr}
+  .tstiles2{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container tsc (max-width:46rem){
+  .tsheet{grid-template-columns:1fr;grid-template-areas:none}
+  .tsheet:not(.monsheet)>*,.tsheet:not(.monsheet) .tsside>*{grid-area:auto}
+  /* на телефоне аватарка идёт сразу под плитками, а не в самом низу листа */
+  .tsheet:not(.monsheet) .tsside{display:contents}
+  .tsheet .tsstrip{order:0}.tsheet .tsside .art{order:1;max-width:12em;justify-self:center}.tsheet .tscol{order:2}.tsheet .tsskills{order:3}.tsheet .tsside>.tspanel{order:4}
+  .tsprot{grid-template-columns:1fr}
+}
+
+.sheethead .bag.fixed.show{animation:none}
+
+/* карточка тренера: шапка и вкладки низкие, место отдано листу */
+.trcard>header.sheethead{padding:.3em 1em}
+.trcard>header.sheethead h2{font-size:1.15em}
+.trcard .pagenav{padding:.1em .4em;align-items:center}
+.trcard .pagetab{flex-direction:row;justify-content:center;gap:.45em}
+.trcard .pagetab .ti,.tcard .pagetab.on .ti{width:26px;height:26px;padding:5px;box-shadow:none}
+.trcard .pagetab.on .ti{width:30px;height:30px;padding:6px}
+.trcard .pagetab .pagelabel{font-size:.78rem;max-width:none}
+@media(max-width:42rem){.trcard .pagetab .pagelabel{font-size:.7rem}}
+
+/* правая колонка: здоровье и опыт узко слева, защиты и мелкие плитки справа */
+.tstop2{display:grid;grid-template-columns:minmax(9.5em,12em) minmax(0,1fr);gap:.6em;align-items:stretch}
+.tshpcol{display:flex;flex-direction:column;gap:.5em}
+.tshpcol .tstile{grid-column:auto}
+.tsright2{display:flex;flex-direction:column;gap:.5em;min-width:0}
+.tsprot.eq{flex:1;grid-template-columns:1fr 1fr;align-items:stretch}
+.tsprot.eq .tspanel{max-height:none;overflow:auto}
+.tssmall{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.tssmall .tstile.small{padding:.2em .4em .3em}.tssmall .tstile.small b{font-size:1.1em}
+.tshd{flex-wrap:nowrap;white-space:nowrap}
+.tshd input.num{width:3.6em;min-width:3.6em;padding:.1em .2em;font-size:.85em;box-sizing:border-box}
+.tsrow3{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:.5em;align-items:stretch}
+.tstile.tsini{padding:0;background:var(--tsA)}
+.tsini .initbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;height:100%;min-height:4.2em;font-size:.85em;padding:.2em;line-height:1.15;white-space:normal;text-align:center;background:transparent;color:#fff;border:0;border-radius:0}
+.tsini .initbtn b{font-size:2em}
+.tstile.tsac{background:var(--tsA)}.tstile.tsac .tsbig{font-size:2.3em}.tstile.tsac .tslabel{font-size:.8em}
+.tstile.small.wide .wallet{font-size:.9em}
+/* рюкзак: справа на аватарке и в шапке, крупный и заметный */
+.tsheet .art>.bag{left:auto;right:-10px;top:-10px;width:56px;height:56px;background:var(--tsA);color:#fff;border:.2em solid #fff;box-shadow:0 0 0 .15em var(--tsA),0 4px 12px #0008}
+.tsheet .art>.bag svg{width:32px;height:32px}
+.trcard .sheethead .bag{width:44px;height:44px;margin:-4px 0 -4px auto;background:var(--accent,#b23a5e);color:#fff;border:.15em solid #fff;box-shadow:0 0 0 .12em var(--accent,#b23a5e)}
+.trcard .sheethead .bag svg{width:27px;height:27px}
+.trcard>header.sheethead h2{flex:0 1 auto;margin:0}
+.trcard>header.sheethead .small{margin-left:.5em;font-size:1.05em}
+@container tsc (max-width:46rem){.tstop2{grid-template-columns:1fr}.tsrow3{grid-template-columns:1fr 1fr}.tsrow3 .wide{grid-column:span 2}}
+/* навыки тянутся на всю высоту карточки, строки делят её поровну */
+.tsskills{align-self:stretch;display:flex;flex-direction:column}
+.tsskills .tsrows{flex:1;grid-auto-rows:1fr;gap:.25em}
+.tsskills .tsrows .prof{display:flex;align-items:center;font-size:.95em}
+.tsskills .tsrows .prof>span{flex:1}
+@container tsc (max-width:62rem){.tsskills .tsrows{grid-auto-rows:auto}}
+.tsskills{contain:size}
+.tsskills .tsrows{min-height:0}
+.tsskills .tsrows .prof>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container tsc (max-width:62rem){.tsskills{contain:none}}
+.tsskills .tsrows .prof{font-size:.86em;gap:.3em}
+
+/* правая часть: витальные показатели узкой колонкой, защиты рядом */
+.tsheet{max-width:96em;margin-inline:auto}
+.tscol{display:grid;grid-template-columns:minmax(15em,20em) minmax(14em,28em);gap:.6em;align-items:start;justify-content:start}
+.tsvit{display:grid;grid-template-columns:1fr 1fr;gap:.5em;min-width:0}
+.tsvit .tstile.tshp,.tsvit .tstile.tsxp{grid-column:auto}
+.tsvit .tstile.wide,.tsvit .rollbox{grid-column:1/-1}
+.tsvit .rollbox{margin:0;padding:.4em .6em}
+.tsvit .tstile.tsini{min-height:4.2em}
+.tsdef{display:flex;flex-direction:column;gap:.5em;min-width:0}
+.tsdef .tspanel{max-height:15em;overflow:auto}
+.tshint{grid-column:1/-1}
+button.tstile.small{font:inherit;cursor:pointer;border:.15em solid var(--tsA)}
+button.tstile.small:hover{background:var(--tsA)}
+details>summary .tsc{display:none}details[open]>summary .tsc{display:inline}details[open]>summary .tso{display:none}
+.tsspec{margin:.1em 0 .5em}.tsspech{display:flex;flex-wrap:wrap;align-items:center;gap:.4em}
+.tsspec .tiny{margin:.15em 0 0;line-height:1.25;font-size:.8em}
+.tsspec .pips{letter-spacing:.05em;font-size:.8em}
+.tstile.tsac .tslabel{font-size:.75em}
+.tsheet .art>.bag{right:8px;top:8px;width:50px;height:50px}
+@container tsc (max-width:62rem){.tscol{grid-template-columns:1fr 1fr;justify-content:stretch}}
+@container tsc (max-width:46rem){.tscol{grid-template-columns:1fr}}
+.tstile.small .wallet input.num{background:#0006;color:#fff}
+.tstile.small .wallet hr,.tstile.small .wallet .hpline+hr{display:none}
+
+/* страницы карточки — блок в листе; d20 — в шапке */
+.tsnav{grid-column:1/-1}
+.tsnav .pagenav{background:var(--tsP);color:#fff;border:0;padding:.35em .4em;gap:.3em;clip-path:polygon(0 0,calc(100% - 1em) 0,100% 1em,100% 100%,0 100%);align-items:stretch}
+.tsnav .pagetab{color:#fff;flex-direction:column;gap:.15em;padding:.2em .1em;border-radius:.3em}
+.tsnav .pagetab .ti{background:#ffffff26;opacity:1}
+.tsnav .pagetab .pagelabel{font-size:.72em;opacity:.9}
+.tsnav .pagetab.on{background:#ffffff1f}
+.tsnav .pagetab.on .ti{background:#fff;color:var(--tsP);width:30px;height:30px;padding:6px}
+.trcard>header.sheethead .rollhead{margin-left:auto;display:flex;align-items:center;gap:.5em;font-size:.8em}
+.trcard>header.sheethead .rollhead b{font-weight:600;opacity:.85;white-space:nowrap}
+.trcard .sheethead .bag{margin-left:.6em}
+@media(max-width:46rem){.trcard>header.sheethead{flex-wrap:wrap}.trcard>header.sheethead .rollhead b{display:none}}
+/* верхняя полоса повторяет сетку листа, плитки одной высоты */
+.tsstrip{grid-template-columns:minmax(12em,16em) minmax(13em,17.5em) minmax(0,1fr);align-items:stretch}
+.tsstrip .tsabs{grid-column:1/3;grid-auto-rows:1fr}
+.tsstrip .tstiles2{grid-column:3;grid-template-columns:.7fr .7fr 1.3fr 1.3fr;grid-auto-rows:1fr}
+.tsstrip .tsab,.tsstrip .tstile{min-height:5em}
+.tsheet{max-width:84em}
+@container tsc (max-width:62rem){.tsstrip{grid-template-columns:1fr}.tsstrip .tsabs,.tsstrip .tstiles2{grid-column:auto}.tsstrip .tstiles2{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.trcard>header.sheethead .seg{background:#ffffff2e;border-radius:2em;padding:.15em}
+.trcard>header.sheethead .seg button{color:#fff;background:transparent;border-radius:2em;padding:.2em .7em;opacity:.9}
+.trcard>header.sheethead .seg button.on{background:#fff;color:#111;opacity:1}
+
+.tsvit .tstile.tsmoney{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:.3em .5em;padding:.35em .6em .4em}
+.tsmoney .tslabel{font-size:.8em;opacity:1}
+.tsmoney .tsinput{width:5em;font-size:1.35em;flex:1 1 4em;min-width:3.5em}
+.tsmoney .tshpctl{margin:0}
+
+.trcard .body{container-type:inline-size;container-name:tsc}
+
+/* покеслоты рядом шариков и точек, ресурсы пути тренера */
+.tsvit .tstile.tsslots,.tsvit .tstile.tspath{grid-column:1/-1}
+.tstile.tsslots{flex-direction:row;justify-content:space-between;gap:.6em;flex-wrap:nowrap;padding:.3em .6em}
+.tstile.tsslots .tslabel{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-size:.68em}
+.tstile.tsslots .tslabel b{font-size:1.4em;letter-spacing:0}
+.tsslots-row{display:flex;gap:.3em;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tsslot{width:.55em;height:.55em;border-radius:50%;background:#fff;opacity:.9;display:inline-block}
+.tsslot.on{width:1.7em;height:1.7em;background:transparent;opacity:1}
+.tsslot.on img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.tstile.tspath{align-items:stretch;gap:.25em;padding:.3em .6em .4em}
+.tstile.tspath .tslabel{text-align:left}
+.tsres{display:flex;align-items:center;gap:.4em;font-size:.9em}
+.tsres span{flex:1;min-width:0;line-height:1.2}
+.tsres b{min-width:3em;text-align:center}
+.tsres .tsminus,.tsres .tsplus{width:1.7em;height:1.7em}
+.tstile.tspath .tiny{opacity:.8;text-align:left}
+
+/* ранг специализации: ползунок только для показа, двигать его нельзя */
+.tsslider{position:relative;flex:1 1 5em;min-width:5em;max-width:10em;height:1.1em;pointer-events:none;user-select:none}
+.tsslider::before{content:"";position:absolute;left:0;right:0;top:50%;height:.35em;margin-top:-.175em;border-radius:1em;background:#ffffff40}
+.tsslider i{position:absolute;left:0;top:50%;height:.35em;margin-top:-.175em;width:calc(var(--r) / var(--n) * 100%);border-radius:1em;background:#fff}
+.tsslider i::after{content:"";position:absolute;right:-.5em;top:50%;width:1em;height:1em;margin-top:-.5em;border-radius:50%;background:#fff;border:.18em solid var(--tsA);box-shadow:0 0 0 .1em #fff8}
+.tsslider{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),#ffffff59 calc(20% - 1px),#ffffff59 20%) no-repeat center/100% .7em}
+.tsrank{font-size:.8em;opacity:.85}
+.tsslider{flex:0 0 7em;max-width:none}
+
+/* карточка тренера не растягивается на весь экран: по бокам нет пустоты */
+.main>.card.trcard{width:100%;max-width:calc(88 * clamp(.68rem,1.85vh,1.1rem));margin-inline:auto}
+
+/* окно страницы поверх листа тренера: «Умения», «О персонаже» */
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgin{from{opacity:0;transform:translateY(1.2em) scale(.96)}to{opacity:1;transform:none}}
+.pgov{--pgA:var(--accent,#b23a5e);position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:1em;animation:pgfade .18s ease-out both}
+.pgov .pgbg{position:absolute;inset:0;background:#000b;cursor:pointer}
+.pgov .pgwin{position:relative;width:min(44rem,100%);max-height:min(88vh,100%);display:flex;flex-direction:column;color:#fff;background:color-mix(in srgb,var(--pgA) 20%,#12121a);border:.14em solid var(--pgA);border-radius:.9em;box-shadow:0 1.2em 3.5em #000c;overflow:hidden;animation:pgin .26s cubic-bezier(.2,.8,.2,1) both}
+.pgov.closing{animation:pgfade .2s ease-in reverse both}
+.pgov.closing .pgwin{animation:pgin .2s ease-in reverse both}
+.pgov:not(.fresh):not(.closing),.pgov:not(.fresh):not(.closing) .pgwin{animation:none}
+.pgwin>header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.45em .6em .45em 1em;background:var(--pgA);color:#fff}
+.pgwin>header h3{margin:0;font-size:1.15em;color:#fff}
+.pgx{flex:none;width:2.2em;height:2.2em;border-radius:50%;border:.12em solid #fff;background:#0003;color:#fff;font-size:1em;line-height:1;cursor:pointer}
+.pgx:hover,.pgx:focus-visible{background:#fff;color:#111}
+.pgbody{flex:1 1 auto;min-height:0;overflow:auto;padding:.4em .9em .9em;color:#fff}
+.pgbody section{background:color-mix(in srgb,var(--pgA) 30%,#101016);color:#fff;border-radius:.6em;padding:.5em .8em;margin:.6em 0}
+.pgbody h3{color:#fff;margin:.1em 0 .4em}
+.pgbody .soft,.pgbody .small{color:inherit}
+.pgbody a,.pgbody summary{color:#fff}
+.pgbody .btn{color:inherit}
+@media(prefers-reduced-motion:reduce){.pgov,.pgov .pgwin{animation:none!important}}
+@media(max-width:46rem){.pgov{padding:0}.pgov .pgwin{width:100%;max-height:100%;height:100%;border-radius:0}}
+
+/* категории сумки: выбранная — яркая плашка, остальные — тёмные, на каждой число предметов */
+.bagtabs{gap:.5em}
+.bagtabs button{display:inline-flex;align-items:center;gap:.5em;background:#0000004d!important;color:#fff!important;border:.12em solid #ffffff59;padding:.4em .9em;font-size:1.02em}
+.bagtabs button small{font-size:.8em;min-width:1.5em;text-align:center;border-radius:1em;padding:0 .35em;background:#ffffff33}
+.bagtabs button.none{opacity:.6}
+.bagtabs button:hover{background:#00000080!important}
+.bagtabs button.on{background:#fff!important;color:#101010!important;border-color:#fff;box-shadow:0 .2em 0 #0007;transform:translateY(-.1em);opacity:1}
+.bagtabs button.on small{background:#101010;color:#fff}
+.bagedit{align-items:center;gap:.5em;margin-bottom:.4em}.bagedit .num{width:4.5em}
+.dexpic{width:100%;height:100%;object-fit:contain;display:block}
+.railbtn i .dexpic{padding:0}
+
+/* картинки-значки меню (очищенные иконки пользователя): без сглаживания пикселей они не нужны, поэтому обычное масштабирование */
+.ico,img.ico{image-rendering:auto!important;object-fit:contain}
+.railbtn i img{width:100%;height:100%;display:block}
+.ovico img{width:100%;height:100%;display:block}
+.ovhead .ovico{background:#101010;border-radius:50%;padding:.28em;box-sizing:border-box}
+.swsbtn i img{width:2.3em;height:2.3em}
+.bagitem img.ico,.items li img.ico{width:2em;height:2em}
+.railbtn i:has(img){padding:.1em}
+
+/* ---------- лист покемона: те же плитки, что у карты тренера; цвет акцента — тип покемона ---------- */
+.gamemon.trcard{background:var(--content)}
+.gamemon.trcard .leafbox>.body{background:var(--input);color:var(--text)}
+.gamemon.trcard>header.sheethead{background:var(--accent);color:var(--bg-text,#fff);border:0}
+.gamemon.trcard>header.sheethead h2{color:inherit}
+.gamemon.trcard>header.sheethead .gno{display:inline-flex;align-items:baseline;gap:.25em;background:#0004;color:#fff;font-weight:800;padding:.1em .55em;border-radius:.3em}
+.gamemon.trcard>header.sheethead .gno small{font-size:.65em;font-weight:600}
+.gamemon.trcard>header.sheethead .back{display:inline-block;color:#fff;font-size:1.9em;line-height:1;padding:0 .25em;cursor:pointer}
+.gamemon.trcard .pagenav{background:transparent}
+.gamemon.trcard .pagetab{color:var(--text)}
+.gamemon.trcard .pagetab .ti{background:var(--input);color:var(--text)}
+.gamemon.trcard .pagetab.on .ti{background:var(--accent);color:#fff;box-shadow:none}
+.monsheet .tsnav .pagenav{background:var(--tsP)}
+.monsheet .tsnav .pagetab{color:#fff}
+.monsheet .tsnav .pagetab .ti{background:#ffffff26;color:#fff}
+.monsheet .tsnav .pagetab.on .ti{background:#fff;color:var(--tsP)}
+/* рамка портрета не даёт свечению мега-формы вылезти за карточку */
+.art .frame{overflow:hidden}
+.monsheet .art .frame{aspect-ratio:1;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--tsA) 40%,transparent) 0,transparent 75%),var(--tsT);border-radius:.6em .6em 1.4em .6em}
+.monsheet .art .frame img{object-fit:contain;object-position:center;filter:drop-shadow(0 .3em .35em #0006)}
+.monsheet .art .frame img.photo{object-fit:cover}
+.monsheet .tsbond{margin-top:.3em;text-align:center}
+.monsheet .tsbond .pips{display:flex;justify-content:center;gap:.1em}
+.monsheet .tsbond .pips button{background:none;border:0;color:inherit;cursor:pointer;font-size:1.15em;padding:.05em .1em}
+.monsheet .tsbond .pips button.on{color:#ff5a7a}
+.tsmeter{display:block;width:100%;height:.45em;background:#0006;border-radius:1em;overflow:hidden;margin:.2em 0}
+.tsmeter i{display:block;height:100%;background:#2ab34a;border-radius:1em}
+.tsmeter i.mid{background:#e0b100}.tsmeter i.low{background:#d23a3a}.tsmeter.blue i{background:#4aa3ff}
+.tsinput.wide{width:4.4em}
+.tsspdv{font-size:.95em;line-height:1.2;font-weight:700}
+.monsheet .tsstat select,.monsheet .tspanel select{font:inherit;font-size:.85em;max-width:100%;background:#0006;color:#fff;border:.1em solid #fff5;border-radius:.3em}
+.monsheet .tsstat .tag,.monsheet .tsstat .status{margin-right:.2em}
+.monsheet .tspanel dl.one{margin:0;font-size:.9em}
+.monsheet .tspanel dl.one dt{opacity:.8}
+.monsheet .tspanel .rollbox,.monsheet .tspanel .buffs,.monsheet .tspanel .megainfo,.monsheet .tspanel .tradebar{background:#ffffff14;color:#fff;border-color:#fff4;box-shadow:none}
+.monsheet .tspanel .fx{background:#ffffff26;color:#fff;border-color:#fff4}
+.monsheet .tspanel .fx.on{background:#fff;color:#111}
+.monsheet .tspanel .rollbox .seg{background:#ffffff2e}
+.monsheet .tspanel .rollbox .seg button{color:#fff}.monsheet .tspanel .rollbox .seg button.on{background:#fff;color:#111}
+.monsheet .tspanel .rollhead{display:flex;flex-wrap:wrap;align-items:center;gap:.4em}
+.monsheet .tspanel h3 + .rollbox{margin-top:.2em}
+.monsheet .tspanel .small,.monsheet .tspanel .tiny{color:inherit}
+.monsheet .tsradar .radar{display:block;margin:0 auto;width:min(14em,100%)}
+.monsheet .tsradar .radar .rg{stroke:#fff;stroke-opacity:.35}
+.monsheet .tsradar .radar .rs{fill:#ffffff55;stroke:#fff}
+.monsheet .tsradar .radar .rl{fill:#fff}.monsheet .tsradar .radar .rv{fill:#fff;opacity:.85}
+.monsheet .tsdef .tspanel{max-height:none}
+.monsheet .tsvit .tstile.tsrest .tshd input.num{background:#0006;color:#fff;border-color:#fff5}
+.monsheet .tsvit .tstile.tsstat{align-items:stretch;text-align:left}
+.monsheet .tsxp .tshpctl,.monsheet .tshp .tshpctl{margin-top:.2em}
+.monsheet .tspanel h3{background:none;color:inherit;margin:0 0 .3em;padding:0;clip-path:none;font-size:1.05em}
+.monsheet .tshpv{white-space:nowrap;flex-wrap:nowrap}
+.tsinput.wide{width:6.6em}
+.monsheet .tsvit .tstile.tsxp .tshpv{font-size:1.3em}
+@container tsc (max-width:34rem){
+  .monsheet .tstiles2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .monsheet .tshpv{font-size:1.25em}
+  .monsheet .tsvit{grid-template-columns:1fr}
+}
+/* вкладки покемона на не-главных страницах: тот же блок, что и на листе, только сверху страницы */
+.tsheet.navonly{display:block;padding:.3em .2em 0;font-size:clamp(.68rem,1.85vh,1.1rem)}
+.tsheet.navonly .tsnav{max-width:34em}
+/* выбор приёма: группы и приёмы, которые откроются позже */
+.pickgrp{position:sticky;top:0;z-index:1;margin:.4em 0 .1em;padding:.3em .2em;font-size:.72em;letter-spacing:.09em;text-transform:uppercase;background:var(--content);opacity:.9}
+.list .picked.locked{display:flex;gap:.6em;align-items:center;border-radius:2em;padding:.2em 1em;background:var(--input);opacity:.5;cursor:help;border-bottom:0}
+.mvbrief{display:block;font-size:.72em;opacity:.7;font-weight:400;line-height:1.25;margin-top:.1em}
+/* специализации тренера: имя, тип и ранг в одну строку, под ними пять сегментов */
+.tsspec{margin:0;padding:.55em 0 .6em;border-top:1px solid #ffffff2e}
+.tsspec:first-of-type{border-top:0;padding-top:.2em}
+.tsspech{display:flex;flex-wrap:nowrap;align-items:center;gap:.5em}
+.tsspech .tsname{font-size:1.05em;min-width:0;overflow-wrap:anywhere}
+.tsspech .tsrank{margin-left:auto;font-size:1.15em;opacity:1;white-space:nowrap}
+.tsspech .tsrank small{font-size:.7em;opacity:.7;font-weight:600}
+.tspipbar{display:grid;grid-template-columns:repeat(5,1fr);gap:.25em;margin:.4em 0 .3em}
+.tspipbar i{height:.5em;border-radius:.3em;background:#ffffff33}
+.tspipbar i.on{background:#fff;box-shadow:0 0 .5em #ffffff66}
+.tsspec p.tiny{margin:0;font-size:.8em;line-height:1.35;opacity:.85}
+/* лист покемона, второй вариант: меню и «Дружба» под портретом, навыки в два столбца, опыт помещается */
+.monsheet{grid-template-columns:minmax(12em,16em) minmax(20em,26em) minmax(0,1fr);grid-template-areas:"strip strip strip" "side mid col"}
+.monsheet .tsmid{grid-area:mid;display:flex;flex-direction:column;gap:.6em;min-width:0}
+.monsheet .tsskills{align-self:auto;display:block;contain:none}
+.monsheet .tsskills .tsrows{grid-auto-rows:auto;gap:.25em;min-height:0}
+.monsheet .tsskills .tsrows.two{grid-template-columns:1fr 1fr}
+.monsheet .tsskills .tsrows .prof{font-size:.84em;padding:.2em .4em}
+.monsheet .tsside .tsnav{grid-column:auto}
+.monsheet .tsside .tsnav .pagenav{clip-path:polygon(0 0,calc(100% - .9em) 0,100% .9em,100% 100%,0 100%)}
+.monsheet .tsside .tsnav .pagetab .pagelabel{font-size:.68em}
+.monsheet .tsbond{display:flex;align-items:center;justify-content:center;gap:.5em;flex-wrap:wrap;margin:0;text-align:left}
+.monsheet .tsbond .bondlbl{font-size:.9em;font-weight:700}
+.monsheet .tsbond .pips{justify-content:flex-start}
+.monsheet .tsbond .tiny.warn{flex:1 0 100%;text-align:center}
+.monsheet .tsxp .tshpv{font-size:1.05em;gap:.25em}
+.monsheet .tsxp .tsinput.wide{width:auto;flex:1 1 3em;min-width:0}
+.monsheet .tsxp .tshpv span{flex:none}
+.monsheet .tsxp .tsamt{flex:1 1 3em;width:auto}
+.monsheet .tsxp input[type=number]{-moz-appearance:textfield}
+.monsheet .tsxp input[type=number]::-webkit-inner-spin-button,.monsheet .tsxp input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@container tsc (max-width:64rem){
+  .monsheet{font-size:1rem;grid-template-columns:1fr 1fr;grid-template-areas:"strip strip" "side mid" "col col"}
+  .monsheet .tsstrip{grid-template-columns:1fr}
+}
+@container tsc (max-width:46rem){
+  .monsheet{grid-template-columns:1fr;grid-template-areas:none}
+  .monsheet .tsside{display:contents}
+  .monsheet .tsstrip{order:0}.monsheet .tsside .art{order:1;max-width:12em}.monsheet .tsside .tsnav{order:2}.monsheet .tsbond{order:3}
+  .monsheet .tscol{order:4}.monsheet .tsmid{order:5}.monsheet .tsprotect{order:6}
+}
+@container tsc (max-width:30rem){.monsheet .tsskills .tsrows.two{grid-template-columns:1fr}}
+.monsheet .tsvit .tstile.tshp,.monsheet .tsvit .tstile.tsxp{grid-column:1/-1}
+.monsheet .tsxp .tshpv{font-size:1.25em}
+@container tsc (max-width:46rem){
+  .monsheet>*,.monsheet .tsside>*{grid-area:auto}
+  .monsheet .tsstrip{grid-column:auto}
+}
+@container tsc (max-width:46rem){.monsheet .tsmid,.monsheet .tscol,.monsheet .tsstrip{grid-area:auto}}
+.monsheet .tshpctl{width:100%}
+.monsheet .tsxp .tsamt{flex:1 1 0;width:0;min-width:0}
+.monsheet .tsrest .tshd{font-size:.82em;white-space:nowrap;flex-wrap:nowrap}
+/* КД и инициатива: две одинаковые акцентные плитки в одном ряду, значение крупно под подписью */
+.monsheet .tsvit .tstile.tsac,.monsheet .tsvit .tstile.tsini{min-height:5.6em;justify-content:center;align-items:center;text-align:center}
+.monsheet .tsac .tslabel{font-size:.72em;white-space:nowrap}
+.monsheet .tsac .tsbig{font-size:2.3em;line-height:1.05}
+.monsheet .tsini .initbtn{flex-direction:column;gap:.1em;font-size:.72em;text-transform:uppercase;letter-spacing:.06em;font-weight:700;white-space:nowrap;min-height:0;height:100%}
+.monsheet .tsini .initbtn b{font-size:3.2em;line-height:1.05;letter-spacing:0;text-transform:none}
+/* опыт: число и максимум всегда в одной строке по центру */
+.monsheet .tsxp .tshpv{justify-content:center;font-size:1.15em;gap:.3em;min-width:0}
+.monsheet .tsxp .tsinput.wide{flex:0 1 4.6em;width:4.6em;min-width:0;text-align:right}
+.monsheet .tsxp .tshpv span{flex:none;white-space:nowrap}
+.card>.tsheet.navonly{align-self:stretch;width:100%;box-sizing:border-box;margin-inline:0;max-width:none}
+.card>.tsheet.navonly{background:var(--content)}
+@container tsc (max-width:46rem){.monsheet .tssaves{order:6}}

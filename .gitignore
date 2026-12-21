@@ -1,0 +1,12 @@
+build/
+__pycache__/
+*.pyc
+*.zip
+.DS_Store
+# необязательные картинки для стола (своё, не распространяется)
+table/art/mapart/*.png
+table/art/faces/*.png
+# своя локальная база описаний, не входит в репозиторий
+dndsu-*.js
+dndsu-*.json
+local/data/

@@ -1,0 +1,50 @@
+[Unit]
+Description=PokéDnD: игровой стол
+After=network.target
+
+[Service]
+ExecStart=__NODE__ /opt/pokednd/pokednd-sync.js
+Environment=PORT=8792 ROLE=table
+Restart=on-failure
+RestartSec=3
+
+# отдельный временный пользователь без прав; писать можно только в /var/lib/pokednd-table
+DynamicUser=yes
+StateDirectory=pokednd-table
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateUsers=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_INET AF_UNIX
+# сеть только с самим сервером: служба не может ни принимать, ни открывать соединения наружу
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=200M
+CPUQuota=40%
+TasksMax=40
+LimitNOFILE=512
+
+[Install]
+WantedBy=multi-user.target
